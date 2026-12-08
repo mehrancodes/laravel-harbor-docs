@@ -51,7 +51,7 @@ These are not configuration keys, but they matter when you upgrade:
 ### [Migration Steps](#migration-steps) {#migration-steps}
 
 #### 1. Find your Forge organization slug
-Log in to [forge.laravel.com](https://forge.laravel.com). Your organization slug appears in the URL after you select your organization:
+Log in to [forge.laravel.com](https://forge.laravel.com/sign-in). Your organization slug appears in the URL after you select your organization:
 
 ```text
 https://forge.laravel.com/orgs/{your-slug}
