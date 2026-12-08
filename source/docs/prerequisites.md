@@ -13,10 +13,10 @@ Before you begin using the Harbor CLI, it's essential to ensure that you have th
 
 ## 1. Create Server on Forge
 
-The Harbor CLI relies on a [dedicated app server hosted on Forge](https://forge.laravel.com/docs/servers) to function correctly.
+The Harbor CLI relies on a dedicated [application server](https://laravel.com/forge/docs/servers/types) hosted on Forge to function correctly. See also [creating and managing servers](https://laravel.com/forge/docs/servers/the-basics).
 
 ### Steps to Set Up:
-- **Sign Up for Forge:** If you don't already have an account, [sign up for Forge](https://forge.laravel.com/auth/register).
+- **Sign Up for Forge:** If you don't already have an account, [sign up for Forge](https://forge.laravel.com/sign-up).
 - **Create a New App Server:** Once logged in, navigate to the server creation page and follow the instructions to set up a new app server.
 - **Configure Your Server:** Customize the server settings according to your application's requirements, including memory allocation, storage, and network configurations.
 - **Deploy the Server:** After configuration, deploy the server. Ensure it's running smoothly by checking its status in the Forge dashboard.
@@ -27,7 +27,7 @@ The Harbor CLI relies on a [dedicated app server hosted on Forge](https://forge.
 Harbor v2 requires your Forge **organization slug** so API calls are scoped correctly.
 
 ### Steps to obtain:
-- **Log in to Forge:** Open [forge.laravel.com](https://forge.laravel.com) and select your organization.
+- **Log in to Forge:** Open [forge.laravel.com](https://forge.laravel.com/sign-in) and select your organization.
 - **Copy the slug from the URL:** `https://forge.laravel.com/orgs/{slug}` — use `{slug}` as the value for `FORGE_ORGANIZATION`.
 
 Store it as a GitHub Actions secret named `FORGE_ORGANIZATION`, or as a repository variable if the slug is not sensitive.
@@ -38,7 +38,7 @@ A Forge API token is required to authenticate Harbor with Forge.
 
 ### Steps to obtain and secure:
 - **Access Forge Dashboard:** Log in to your Forge account.
-- **Navigate to API Management:** Find the [API section](https://forge.laravel.com/docs/accounts/api.html) where you can manage and create tokens.
+- **Navigate to API Management:** Find the [API section](https://laravel.com/forge/docs/api) where you can manage and create tokens.
 - **Create a New Token:** Enable the Forge scopes Harbor uses — see the [scope table](/docs/configuration#forge-organization) on the configuration page. At minimum: `organization:view`, `server:view`, `site:create`, `site:delete`, `site:manage-project`, `site:manage-deploys`.
 - **Store as a GitHub secret:** Create a repository secret named `FORGE_TOKEN` and paste the token value.
 
