@@ -54,4 +54,6 @@ A Forge API token is required to authenticate Harbor with Forge.
 
 ## Conclusion
 
+A custom domain is not required. Harbor can create preview sites on Forge's free [on-forge.com domains](/docs/configuration#forge-domain) with no wildcard DNS. Set [FORGE_DOMAIN](/docs/configuration#forge-domain) only when you want a hostname on a domain you already point at the server.
+
 With your Forge server, organization slug, and API token stored as GitHub secrets, you are ready to provision and tear down preview sites with Harbor.

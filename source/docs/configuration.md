@@ -90,8 +90,39 @@ Provide the Git repository branch name, for instance, "add-new-feature".
 FORGE_GIT_BRANCH: ${{ github.head_ref }}
 ```
 
-###### [FORGE_DOMAIN](#forge-domain) (required) {#forge-domain}
-Define the website's domain name. Acceptable formats include "laravel-harbor.com" or "api.laravel-harbor.com".
+###### [FORGE_DOMAIN](#forge-domain) {#forge-domain}
+The domain Harbor creates the Forge site on. Harbor supports two modes: Forge's free `on-forge.com` vanity domain (the easy way to start — no custom domain or wildcard DNS), and a custom domain you already point at the server.
+
+**Harbor default:** empty. An empty value (or `on-forge.com`) uses Forge's free [`on-forge.com` vanity domain](https://laravel.com/forge/docs/sites/the-basics#forge-domain) — Forge also calls this a "Forge domain". Harbor trims whitespace and compares the value case-insensitively, so `On-Forge.com` is treated the same as `on-forge.com`.
+
+Forge serves these vanity domains over HTTPS (proxied through Cloudflare) and recommends them for [previews, staging, or testing with no DNS setup](https://laravel.com/forge/docs/sites/domains#forge-domains) — not production. Harbor sends `domain_mode: on-forge` on Forge's [create-site API](https://laravel.com/forge/docs/api-reference/sites/create-site) and always supplies a site `name` (the subdomain label only).
+
+**On-forge.com names are global across all Forge users**, so a plain label such as `pr-42` may already belong to someone else. Harbor therefore **always** names the site `<label>-<hash>` — for example `https://pr-42-1a2b3c.on-forge.com`. There is no plain-name attempt and no retry.
+
+The label is [SUBDOMAIN_NAME](#subdomain-name) if you set it, otherwise the formatted [FORGE_GIT_BRANCH](#forge-git-branch) (see [FORGE_SUBDOMAIN_PATTERN](#forge-subdomain-pattern)). Harbor lowercases the label (Forge compares names case-insensitively). The hash is the first 6 hex characters of `sha1("<server id>|<repository>|<lowercased label>")`, using [FORGE_SERVER](#forge-server) and [FORGE_GIT_REPOSITORY](#forge-git-repository). Those inputs are stable between runs of the same preview, so provision re-runs and teardown always resolve the same name.
+
+Harbor truncates the base label to 56 characters and strips a trailing `-` so the whole DNS label stays within 63 characters.
+
+If Forge still rejects the suffixed name as taken (HTTP 422, "The provided name is unavailable."), Harbor fails with:
+
+```text
+The on-forge.com name '<label>-<hash>' is already taken by another Forge site. Set SUBDOMAIN_NAME to a different value.
+```
+
+Harbor does not retry. Lookup on provision re-runs and teardown matches the suffixed label (bare `pr-42-1a2b3c` or full `pr-42-1a2b3c.on-forge.com`).
+
+`APP_URL` in the site `.env`, the pull/merge request [announcement comment](/docs/features/announcement-comments) Environment Url, the [Slack announcement](/docs/features/slack-announcement-notifications) Environment URL, and the CLI `Site Link` all use the suffixed HTTPS URL. [FORGE_ENVIRONMENT_URL](#forge-environment-url) still overrides that URL if you set it.
+
+`FORGE_ALIASES` works with on-forge.com. Harbor adds aliases only when it creates the site, using the unsuffixed label (aliases live outside the global on-forge.com namespace). Forge serves those aliases from a separate nginx vhost on port 80 only, with no certificate. The deploy key title also stays on the unsuffixed label.
+
+Use on-forge.com (omit `FORGE_DOMAIN`, or set it to `on-forge.com`):
+
+```yaml
+# FORGE_DOMAIN omitted — Harbor uses on-forge.com
+SUBDOMAIN_NAME: pr-${{ github.event.number }}
+```
+
+**Custom domain:** set `FORGE_DOMAIN` to your own domain (for example `laravel-harbor.com` or `api.laravel-harbor.com`). Harbor sends `domain_mode: custom` and the full host as the site name (`pr-42.laravel-harbor.com`). Custom domains are **not** suffixed.
 
 ```yaml
 FORGE_DOMAIN: laravel-harbor.com
@@ -182,14 +213,18 @@ FORGE_SUBDOMAIN_PATTERN: /^[a-z]{1,3}-(\d{1,4})/i
 ```
 
 ###### [SUBDOMAIN_NAME](#subdomain-name) {#subdomain-name}
-Use this flag to manually set the Forge site subdomain. For example having a value of `pr-${{ github.event.number }}` aims to have a site name of `pr-123.YOUR_DOMAIN.com`.
+Use this flag to set the Forge site subdomain instead of deriving it from the branch name. Allowed characters: letters, digits, hyphens, and underscores.
+
+On a **custom** [FORGE_DOMAIN](#forge-domain), `pr-${{ github.event.number }}` becomes `pr-123.YOUR_DOMAIN.com`.
+
+On **on-forge.com**, that value is the base label only. Harbor always appends a stable hash, so the site is `https://pr-123-<hash>.on-forge.com`. Use the same `SUBDOMAIN_NAME`, `FORGE_SERVER`, and `FORGE_GIT_REPOSITORY` on teardown so Harbor can find that site. If Forge reports the suffixed name as taken, set `SUBDOMAIN_NAME` to a different value.
 
 ```yaml
 SUBDOMAIN_NAME: pr-${{ github.event.number }}
 ```
 
 ###### [FORGE_DEPLOY_SCRIPT](#forge-deploy-script) {#forge-deploy-script}
-By setting the [Forge deploy script](https://laravel.com/forge/docs/sites/deployments#deploy-script) environment key, you can seamlessly relay your custom bash deploy script to your new Forge site before project deployment. Here's a basic deploy script example:
+By setting the [Forge deploy script](https://laravel.com/forge/docs/sites/deployments#deploy-script) environment key, you can seamlessly relay your custom bash deploy script to your new Forge site before project deployment. Forge's default script for sites created through the API may not include `composer install`; set this if your first deploy needs Composer. Here's a basic deploy script example:
 
 ```yaml
 FORGE_DEPLOY_SCRIPT: "cd $FORGE_SITE_PATH; git pull origin $FORGE_SITE_BRANCH; composer install;"
@@ -290,7 +325,6 @@ Example in a provision workflow:
       FORGE_ORGANIZATION: ${{ secrets.FORGE_ORGANIZATION }}
       FORGE_GIT_REPOSITORY: ${{ github.repository }}
       FORGE_GIT_BRANCH: ${{ github.head_ref }}
-      FORGE_DOMAIN: laravel-harbor.com
       FORGE_ROOT_DIRECTORY: /apps/api
   run: harbor provision
 ```
@@ -331,14 +365,15 @@ FORGE_DB_NAME: custom_db_name
 ```
 
 ###### [FORGE_SSL_REQUIRED](#forge-ssl-required) {#forge-ssl-required}
-This flag indicates whether Harbor should request an SSL certificate for the site. While the default setting is false, enabling this ensures your site is served securely over HTTPS. See Forge's [domains and certificates](https://laravel.com/forge/docs/sites/domains) docs for Let's Encrypt and custom certificates.
+Whether Harbor should request a Let's Encrypt certificate for a **custom-domain** site. Harbor's default is `false`. See Forge's [domains and certificates](https://laravel.com/forge/docs/sites/domains) docs for Let's Encrypt and custom certificates.
+
+Forge's [on-forge.com domains](https://laravel.com/forge/docs/sites/domains#forge-domains) already serve HTTPS through Cloudflare, so Harbor skips Let's Encrypt when it is using an on-forge domain — even if you set `FORGE_SSL_REQUIRED=true`. Harbor still writes `APP_URL` in the site `.env` to the suffixed https URL.
+
+For custom domains, set this to `true` so Harbor requests a certificate, uses `https://` in the site link, and writes that https URL to `APP_URL`. You need DNS for that host (typically [a wildcard record](https://en.wikipedia.org/wiki/Wildcard_DNS_record) pointing at your Forge server).
 
 ```yaml
 FORGE_SSL_REQUIRED: true
 ```
-
-**Note**: If you enable this, ensure you've added [a wildcard subdomain DNS record](https://en.wikipedia.org/wiki/Wildcard_DNS_record) pointing to your Forge server.
-
 
 ###### [FORGE_QUICK_DEPLOY](#forge-quick-deploy) {#forge-quick-deploy}
 This flag maps to Forge's [Push to deploy](https://laravel.com/forge/docs/sites/deployments#push-to-deploy) setting (`push_to_deploy` on site create). Harbor's default is `false`. Forge itself enables push to deploy by default for new GitHub, GitLab, and Bitbucket sites; set this to `true` only if you want Harbor preview sites to redeploy on every push to the configured branch.
@@ -371,7 +406,7 @@ FORGE_TIMEOUT_SECONDS: 180
 ```
 
 ###### [FORGE_ENVIRONMENT_URL](#forge-environment-url) {#forge-environment-url}
-Allows the environment URL that is published as part of the GitHub comment to be overridden with a local environment variable.
+Optional. Overrides the site URL Harbor publishes (pull request comments, Slack, and `APP_URL` when Harbor sets it). When omitted, Harbor uses the suffixed `https://` on-forge URL, or `http(s)://` plus the site name for custom domains based on [FORGE_SSL_REQUIRED](#forge-ssl-required).
 
 ```yaml
 FORGE_ENVIRONMENT_URL: https://custom-url.test

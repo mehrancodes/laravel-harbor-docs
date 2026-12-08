@@ -41,7 +41,7 @@ jobs:
       image: kirschbaumdevelopment/laravel-test-runner:8.3
     steps:
       - name: Install Harbor
-        run: composer global require mehrancodes/laravel-harbor:^2.0 -q
+        run: composer global require mehrancodes/laravel-harbor:^2.2 -q
       - name: Start Teardown
         env:
           FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}
@@ -49,7 +49,6 @@ jobs:
           FORGE_ORGANIZATION: ${{ secrets.FORGE_ORGANIZATION }}
           FORGE_GIT_REPOSITORY: ${{ github.repository }}
           FORGE_GIT_BRANCH: ${{ github.head_ref }}
-          FORGE_DOMAIN: laravel-harbor.com
         run: harbor teardown
 ```
 
@@ -63,3 +62,5 @@ jobs:
 Consider the previous pull request we have created for provisioning the site, where the branch name was 'add-user-notification'.
 After we are done with testing out our changes on the preview site, this workflow gets triggered when we merge or close the pull request.
 Running the `harbor teardown` removes the previously created task scheduler, database, database user, and finally, the site for the related site on Forge.
+
+Use the same [FORGE_DOMAIN](/docs/configuration#forge-domain) setting as provision (omit it, or set `on-forge.com`, for Forge's free on-forge.com domain). Pass the same `FORGE_SERVER`, `FORGE_GIT_REPOSITORY`, and label (`SUBDOMAIN_NAME` or `FORGE_GIT_BRANCH`) so Harbor can recompute the suffixed name (`<label>-<hash>`).
