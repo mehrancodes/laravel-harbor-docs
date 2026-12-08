@@ -189,7 +189,7 @@ SUBDOMAIN_NAME: pr-${{ github.event.number }}
 ```
 
 ###### [FORGE_DEPLOY_SCRIPT](#forge-deploy-script) {#forge-deploy-script}
-By setting the [Forge Deploy Script](https://forge.laravel.com/docs/sites/deployments.html#deploy-script) environment key, you can seamlessly relay your custom bash deploy script to your new Forge site before project deployment. Here's a basic deploy script example:
+By setting the [Forge deploy script](https://laravel.com/forge/docs/sites/deployments#deploy-script) environment key, you can seamlessly relay your custom bash deploy script to your new Forge site before project deployment. Here's a basic deploy script example:
 
 ```yaml
 FORGE_DEPLOY_SCRIPT: "cd $FORGE_SITE_PATH; git pull origin $FORGE_SITE_BRANCH; composer install;"
@@ -210,7 +210,7 @@ FORGE_DEPLOY_SCRIPT: ${{ vars.LARAVEL_DEPLOY_SCRIPT }}
 ```
 
 ###### [FORGE_ENV_KEYS](#forge-env-keys) {#forge-env-keys}
-Employ this key to introduce or update your project's custom environment keys, separated by ";":
+Employ this key to introduce or update your project's custom [environment variables](https://laravel.com/forge/docs/sites/environment-variables) in the site `.env` file, separated by ";":
 
 ```bash
 FORGE_ENV_KEYS: "GOOGLE_API=${{secrets.GOOGLE_API}}; SMS_API=${{secrets.SMS_API}}"
@@ -223,7 +223,7 @@ FORGE_ENV_KEYS: ${{ secrets.LARAVEL_ENV_KEYS }}
 ```
 
 ###### [FORGE_NGINX_TEMPLATE](#forge-nginx-template) {#forge-nginx-template}
-This key allows you to specify a custom [Nginx configuration](https://forge.laravel.com/docs/servers/nginx-templates.html) template. This is useful when you need to tweak the default Nginx settings to cater to specific requirements of your application.
+This key allows you to specify a custom [Nginx template](https://laravel.com/forge/docs/servers/nginx-templates) ID. This is useful when you need to tweak the default Nginx settings to cater to specific requirements of your application.
 
 ```yaml
 FORGE_NGINX_TEMPLATE: 1234
@@ -243,28 +243,67 @@ FORGE_NGINX_VARIABLES: "NUXT_CUSTOM_PORT:8182"
 ```
 
 ###### [FORGE_PHP_VERSION](#forge-php-version) {#forge-php-version}
-Specify the desired PHP version for your application. The default is "php83", but you can set it to other supported versions installed on your server as per your application's requirements.
+Specify the [PHP version](https://laravel.com/forge/docs/servers/php) Forge should use for the site (for example `php83` or `php84`). When omitted, Harbor does not send `php_version`, so Forge uses the server's default PHP version. The version must already be installed on the server.
 
 ```yaml
 FORGE_PHP_VERSION: php81
 ```
 
 ###### [FORGE_PROJECT_TYPE](#forge-project-type) {#forge-project-type}
-Indicate the [type of the project](https://forge.laravel.com/api-documentation#create-site). The default is "php", but depending on your application's stack, you might need to specify a different type.
+Indicate the [site type](https://laravel.com/forge/docs/api-reference/sites/create-site) Forge should create (`type` in the create-site API). Harbor's default is `php`. Forge also accepts types such as `laravel`, `symfony`, `statamic`, `nuxtjs`, `nextjs`, and `static-html`.
 
 ```yaml
 FORGE_PROJECT_TYPE: php
 ```
 
+###### [FORGE_DIRECTORY](#forge-directory) {#forge-directory}
+The [web directory](https://laravel.com/forge/docs/sites/the-basics) Nginx serves for the site. Harbor sends this as `web_directory` on Forge's [create-site API](https://laravel.com/forge/docs/api-reference/sites/create-site). Harbor's default is `/public`, which matches Forge's default for most site types.
+
+The value must not contain whitespace.
+
+```yaml
+FORGE_DIRECTORY: /public
+```
+
+###### [FORGE_ROOT_DIRECTORY](#forge-root-directory) {#forge-root-directory}
+Optional. Sets Forge's application **root directory** (`root_directory` on the [create-site API](https://laravel.com/forge/docs/api-reference/sites/create-site)) when Harbor creates the site.
+
+Use this when the app does not live at the repository root — for example a monorepo where Laravel sits under `/apps/api`. Forge added this so you can [serve applications housed within monorepos](https://laravel.com/forge/docs/changelog).
+
+**Default:** unset. When omitted or empty, Harbor does not send `root_directory`, so Forge applies its own default.
+
+The value must not contain whitespace (Forge's API pattern is `^[^\s]+$`). Harbor passes the string through unchanged.
+
+This is separate from [FORGE_DIRECTORY](#forge-directory) (`web_directory`), which is the directory Nginx serves — typically `/public` relative to the application root.
+
+```yaml
+FORGE_ROOT_DIRECTORY: /apps/api
+```
+
+Example in a provision workflow:
+
+```yaml
+- name: Start Provisioning
+  env:
+      FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}
+      FORGE_SERVER: ${{ secrets.FORGE_SERVER }}
+      FORGE_ORGANIZATION: ${{ secrets.FORGE_ORGANIZATION }}
+      FORGE_GIT_REPOSITORY: ${{ github.repository }}
+      FORGE_GIT_BRANCH: ${{ github.head_ref }}
+      FORGE_DOMAIN: laravel-harbor.com
+      FORGE_ROOT_DIRECTORY: /apps/api
+  run: harbor provision
+```
+
 ###### [FORGE_SITE_ISOLATION](#forge-site-isolation) {#forge-site-isolation}
-A flag to determine if [user isolation](https://forge.laravel.com/docs/sites/user-isolation.html) is required. By default, it's set to false.
+A flag to determine if [user isolation](https://laravel.com/forge/docs/sites/user-isolation) is required. By default, it's set to false.
 
 ```yaml
 FORGE_SITE_ISOLATION: true
 ```
 
 ###### [FORGE_JOB_SCHEDULER](#forge-job-scheduler) {#forge-job-scheduler}
-This flag indicates whether a job scheduler, like Laravel's task scheduler, is needed. By default, it's set to false.
+This flag indicates whether Harbor should create a [scheduled job](https://laravel.com/forge/docs/resources/scheduler) for Laravel's task scheduler. By default, it's set to false.
 
 ```yaml
 FORGE_JOB_SCHEDULER: true
@@ -278,7 +317,7 @@ FORGE_AUTO_SOURCE_REQUIRED: true
 ```
 
 ###### [FORGE_DB_CREATION_REQUIRED](#forge-db-creation-required) {#forge-db-creation-required}
-Indicate if a database should be automatically created during the provisioning process. By default, it's set to false.
+Indicate if Harbor should [create a database](https://laravel.com/forge/docs/resources/databases) on the Forge server during provisioning. By default, it's set to false.
 
 ```yaml
 FORGE_DB_CREATION_REQUIRED: true
@@ -292,7 +331,7 @@ FORGE_DB_NAME: custom_db_name
 ```
 
 ###### [FORGE_SSL_REQUIRED](#forge-ssl-required) {#forge-ssl-required}
-This flag indicates whether SSL certification should be enabled for the site. While the default setting is false, enabling this ensures your site is served securely over HTTPS.
+This flag indicates whether Harbor should request an SSL certificate for the site. While the default setting is false, enabling this ensures your site is served securely over HTTPS. See Forge's [domains and certificates](https://laravel.com/forge/docs/sites/domains) docs for Let's Encrypt and custom certificates.
 
 ```yaml
 FORGE_SSL_REQUIRED: true
@@ -302,7 +341,7 @@ FORGE_SSL_REQUIRED: true
 
 
 ###### [FORGE_QUICK_DEPLOY](#forge-quick-deploy) {#forge-quick-deploy}
-This flag allows you to toggle the [Quick Deploy](https://forge.laravel.com/docs/sites/deployments.html#deploy-script) feature. By default, it's set to false.
+This flag maps to Forge's [Push to deploy](https://laravel.com/forge/docs/sites/deployments#push-to-deploy) setting (`push_to_deploy` on site create). Harbor's default is `false`. Forge itself enables push to deploy by default for new GitHub, GitLab, and Bitbucket sites; set this to `true` only if you want Harbor preview sites to redeploy on every push to the configured branch.
 
 ```yaml
 FORGE_QUICK_DEPLOY: true

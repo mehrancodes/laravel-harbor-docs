@@ -14,7 +14,7 @@ Feel free to take a look at this example on the [harbor-laravel-sample](https://
 
 ### [Get Laravel Forge ready](#prepare-laravel-forge-server) {#prepare-laravel-forge-server}
 
-Let's start by making sure your Laravel Forge server is ready for site provisioning. Using Harbor, a robust wrapper for Laravel Forge, simplifies your site creation process. For your server's prerequisites, [click here](https://laravel-harbor.com/docs/prerequisites/).
+Let's start by making sure your Laravel Forge server is ready for site provisioning. Using Harbor, a robust wrapper for Laravel Forge, simplifies your site creation process. For your server's prerequisites, see [Prerequisites](/docs/prerequisites). Forge's own guides for [creating servers](https://laravel.com/forge/docs/servers/the-basics) and [creating sites](https://laravel.com/forge/docs/sites/the-basics) are also useful background.
 
 ### [Setting up the project for deployment](#setting-up-the-project-for-deployment) {#setting-up-the-project-for-deployment}
 
@@ -82,10 +82,16 @@ Luckily, there are options like [FORGE_SUBDOMAIN_PATTERN](https://laravel-harbor
 
 Assuming our pull request number is 11, we'd have **pr-11.laravel-harbor.com** as our subdomain when site creation is done.
 
-If you don't want to use the default PHP version used by the Laravel Forge, you could define your own. To do so, set [FORGE_PHP_VERSION](https://laravel-harbor.com/docs/configuration/#forge-php-version) to a version that is already installed on your Forge server.
+If you don't want to use the default PHP version used by the Laravel Forge, you could define your own. To do so, set [FORGE_PHP_VERSION](/docs/configuration#forge-php-version) to a version that is already installed on your Forge server.
 
 ```yaml
 FORGE_PHP_VERSION: php83
+```
+
+If your Laravel app lives in a subdirectory of the repository (for example a [monorepo](https://laravel.com/forge/docs/changelog)), set [FORGE_ROOT_DIRECTORY](/docs/configuration#forge-root-directory) so Forge uses that path as the application root when it creates the site. [FORGE_DIRECTORY](/docs/configuration#forge-directory) remains the web directory Nginx serves (Harbor default `/public`):
+
+```yaml
+FORGE_ROOT_DIRECTORY: /apps/api
 ```
 
 If you'd like to specify some environment keys for your Laravel project, Harbor makes it easy with [FORGE_ENV_KEYS](https://laravel-harbor.com/docs/configuration/#forge-env-keys). Multiple keys can be separated by a semicolon:
