@@ -6,7 +6,7 @@ return [
     'baseUrl' => 'https://laravel-harbor.com',
     'production' => false,
     'siteName' => 'Laravel Harbor',
-    'siteDescription' => 'Harbor is a cli that helps you quickly preview your pull requests on Laravel Forge before you merge it, with minimum setup required.',
+    'siteDescription' => 'Harbor is a CLI that gives each pull request its own Laravel Forge site, on Forge\'s free on-forge.com domain (no custom domain needed), and removes it when the PR closes.',
 
     // Algolia DocSearch credentials
     'docsearchApiKey' => env('DOCSEARCH_KEY'),
