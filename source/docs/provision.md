@@ -38,7 +38,7 @@ jobs:
       image: kirschbaumdevelopment/laravel-test-runner:8.3
     steps:
       - name: Install Harbor via Composer
-        run: composer global require mehrancodes/laravel-harbor:^2.0 -q
+        run: composer global require mehrancodes/laravel-harbor:^2.2 -q
       - name: Start Provisioning
         env:
             FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}
@@ -46,7 +46,6 @@ jobs:
             FORGE_ORGANIZATION: ${{ secrets.FORGE_ORGANIZATION }}
             FORGE_GIT_REPOSITORY: ${{ github.repository }}
             FORGE_GIT_BRANCH: ${{ github.head_ref }}
-            FORGE_DOMAIN: harbor.com
         run: harbor provision
 ```
 
@@ -79,7 +78,7 @@ concurrency:
 
 ```yaml
 - name: Install Harbor via Composer
-  run: composer global require mehrancodes/laravel-harbor:^2.0 -q
+  run: composer global require mehrancodes/laravel-harbor:^2.2 -q
 ```
 
 - **Command Details**: Installs Harbor globally on the runner using Composer.
@@ -94,11 +93,10 @@ concurrency:
       FORGE_ORGANIZATION: ${{ secrets.FORGE_ORGANIZATION }}
       FORGE_GIT_REPOSITORY: ${{ github.repository }}
       FORGE_GIT_BRANCH: ${{ github.head_ref }}
-      FORGE_DOMAIN: laravel-harbor.com
   run: harbor provision
 ```
 
-- **Environment Variables**: Sets up necessary variables for Harbor provisioning.
+- **Environment Variables**: Sets up necessary variables for Harbor provisioning. `FORGE_DOMAIN` is optional — omit it (or set `on-forge.com`) to use Forge's free [on-forge.com domain](/docs/configuration#forge-domain). Set [FORGE_DOMAIN](/docs/configuration#forge-domain) to a host you already point at the server when you want a custom domain instead.
 - **Command**: Executes `harbor provision`.
 
 
@@ -110,10 +108,9 @@ concurrency:
 ## Utilizing the Workflow
 
 Once set up, the workflow automatically runs based on the defined triggers. Monitor progress in the 'Actions' tab.
-Given the workflow above, after the GitHub Action is done running, we expect a site on your Forge server at `add-user-notification.laravel-harbor.com`.
+Given the workflow above, after the GitHub Action is done running, we expect a site on your Forge server at `https://add-user-notification-<hash>.on-forge.com` — Harbor always suffixes the on-forge label with a stable hash. See [FORGE_DOMAIN](/docs/configuration#forge-domain).
 
-To use Forge's free `on-forge.com` domain instead, omit `FORGE_DOMAIN` or set it to `on-forge.com`. Harbor then names the site `<label>-<hash>.on-forge.com` — see [FORGE_DOMAIN](/docs/configuration#forge-domain).
- 
+To use a custom domain instead, set `FORGE_DOMAIN` to that host. Custom domains are not hash-suffixed.
 
 ## Troubleshooting
 
