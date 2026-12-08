@@ -49,7 +49,7 @@ jobs:
           FORGE_ORGANIZATION: ${{ secrets.FORGE_ORGANIZATION }}
           FORGE_GIT_REPOSITORY: ${{ github.repository }}
           FORGE_GIT_BRANCH: ${{ github.head_ref }}
-          FORGE_DOMAIN: laravel-harbor.com
+          SUBDOMAIN_NAME: myapp-pr-${{ github.event.number }}
         run: harbor teardown
 ```
 
@@ -63,3 +63,5 @@ jobs:
 Consider the previous pull request we have created for provisioning the site, where the branch name was 'add-user-notification'.
 After we are done with testing out our changes on the preview site, this workflow gets triggered when we merge or close the pull request.
 Running the `harbor teardown` removes the previously created task scheduler, database, database user, and finally, the site for the related site on Forge.
+
+Use the same [SUBDOMAIN_NAME](/docs/configuration#subdomain-name) (and the same [FORGE_DOMAIN](/docs/configuration#forge-domain) setting) as provision. Harbor finds an on-forge site by the label or `<label>.on-forge.com`. `FORGE_DOMAIN` is optional — omit it when the preview used Forge's [free on-forge.com domain](/docs/features/free-on-forge-domains).

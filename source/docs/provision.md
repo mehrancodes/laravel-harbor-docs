@@ -46,7 +46,7 @@ jobs:
             FORGE_ORGANIZATION: ${{ secrets.FORGE_ORGANIZATION }}
             FORGE_GIT_REPOSITORY: ${{ github.repository }}
             FORGE_GIT_BRANCH: ${{ github.head_ref }}
-            FORGE_DOMAIN: harbor.com
+            SUBDOMAIN_NAME: myapp-pr-${{ github.event.number }}
         run: harbor provision
 ```
 
@@ -92,13 +92,13 @@ concurrency:
       FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}
       FORGE_SERVER: ${{ secrets.FORGE_SERVER }}
       FORGE_ORGANIZATION: ${{ secrets.FORGE_ORGANIZATION }}
-      FORGE_GIT_REPOSITORY: ${{ github.repository }}
-      FORGE_GIT_BRANCH: ${{ github.head_ref }}
-      FORGE_DOMAIN: laravel-harbor.com
+            FORGE_GIT_REPOSITORY: ${{ github.repository }}
+            FORGE_GIT_BRANCH: ${{ github.head_ref }}
+            SUBDOMAIN_NAME: myapp-pr-${{ github.event.number }}
   run: harbor provision
 ```
 
-- **Environment Variables**: Sets up necessary variables for Harbor provisioning.
+- **Environment Variables**: Sets up necessary variables for Harbor provisioning. `FORGE_DOMAIN` is optional — omit it (or set `on-forge.com`) to use Forge's [free on-forge.com domain](/docs/features/free-on-forge-domains). Set a distinctive [SUBDOMAIN_NAME](/docs/configuration#subdomain-name) so the on-forge label is unique.
 - **Command**: Executes `harbor provision`.
 
 
@@ -110,7 +110,7 @@ concurrency:
 ## Utilizing the Workflow
 
 Once set up, the workflow automatically runs based on the defined triggers. Monitor progress in the 'Actions' tab.
-Given the workflow above, After the GitHub action is done running, we expect to have a site on our Forge server with domain `add-user-notification.laravel-harbor.com`. 
+Given the workflow above, after the GitHub Action finishes you should have a site on your Forge server at `https://myapp-pr-<number>.on-forge.com` (for pull request 11, `https://myapp-pr-11.on-forge.com`). To use a custom domain instead, set `FORGE_DOMAIN` to that host. 
 
 ## Troubleshooting
 

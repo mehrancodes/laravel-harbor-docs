@@ -72,6 +72,8 @@ Open `preview-provision.yml` and `preview-teardown.yml` (or any workflow that ru
   run: harbor provision
 ```
 
+`FORGE_DOMAIN` is optional. Omit it (or set `on-forge.com`) to use Forge's [free on-forge.com domain](/docs/features/free-on-forge-domains) instead of a custom hostname.
+
 Store the slug as a GitHub secret (`FORGE_ORGANIZATION`) or a repository variable if the slug is not sensitive.
 
 #### 3. Update Harbor to v2

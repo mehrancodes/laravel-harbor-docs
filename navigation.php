@@ -23,6 +23,7 @@ return [
     ],
     'Features' => [
         'children' => [
+            'Free on-forge.com domains' => 'docs/features/free-on-forge-domains',
             'Slack Announcement Notifications' => 'docs/features/slack-announcement-notifications',
             'Announcement Comments (GitHub / GitLab)' => 'docs/features/announcement-comments',
             'Inertia SSR Support' => 'docs/features/enable-inertia-ssr',
