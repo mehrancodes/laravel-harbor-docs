@@ -110,7 +110,10 @@ concurrency:
 ## Utilizing the Workflow
 
 Once set up, the workflow automatically runs based on the defined triggers. Monitor progress in the 'Actions' tab.
-Given the workflow above, After the GitHub action is done running, we expect to have a site on our Forge server with domain `add-user-notification.laravel-harbor.com`. 
+Given the workflow above, after the GitHub Action is done running, we expect a site on your Forge server at `add-user-notification.laravel-harbor.com`.
+
+To use Forge's free `on-forge.com` domain instead, omit `FORGE_DOMAIN` or set it to `on-forge.com`. Harbor then names the site `<label>-<hash>.on-forge.com` — see [FORGE_DOMAIN](/docs/configuration#forge-domain).
+ 
 
 ## Troubleshooting
 

@@ -63,3 +63,5 @@ jobs:
 Consider the previous pull request we have created for provisioning the site, where the branch name was 'add-user-notification'.
 After we are done with testing out our changes on the preview site, this workflow gets triggered when we merge or close the pull request.
 Running the `harbor teardown` removes the previously created task scheduler, database, database user, and finally, the site for the related site on Forge.
+
+If the preview used Forge's free `on-forge.com` domain, keep `FORGE_DOMAIN` empty (or `on-forge.com`) and pass the same `SUBDOMAIN_NAME`, `FORGE_SERVER`, and `FORGE_GIT_REPOSITORY` as provision. Harbor looks up the suffixed name (`<label>-<hash>`) only — see [FORGE_DOMAIN](/docs/configuration#forge-domain).

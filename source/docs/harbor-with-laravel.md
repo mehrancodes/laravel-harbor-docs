@@ -65,7 +65,7 @@ jobs:
 
 Adding **"[harbor]"** to the title of a pull request lets us create a site when we create a new pull request or edit an existing one. It also handles deploying new changes coming to our pull request. You can trigger the workflow however you want.
 
-Up to this time, Harbor knows which Forge server to create sites on, as well the domain to use. Harbor by default uses the branch name passed to **FORGE_GIT_BRANCH** as the subdomain for your site. The good news is there are also options like **[FORGE_SUBDOMAIN_PATTERN](https://laravel-harbor.com/docs/configuration/#forge-subdomain-pattern)** and **[FORGE_DOMAIN](https://laravel-harbor.com/docs/configuration/#subdomain-name)** to customize the subdomain name.
+Up to this time, Harbor knows which Forge server to create sites on, as well the domain to use. Harbor by default uses the branch name passed to **FORGE_GIT_BRANCH** as the subdomain for your site. The good news is there are also options like **[FORGE_SUBDOMAIN_PATTERN](/docs/configuration#forge-subdomain-pattern)** and **[FORGE_DOMAIN](/docs/configuration#forge-domain)** to customize the subdomain name.
 
 In this example, we use [SUBDOMAIN_NAME](https://laravel-harbor.com/docs/configuration/#subdomain-name) to pass a custom subdomain starting with ‘pr-’ and the id of our pull request. We add this new environment key under the `env` before running the **harbor provision** command.
 
@@ -80,7 +80,10 @@ Luckily, there are options like [FORGE_SUBDOMAIN_PATTERN](https://laravel-harbor
     SUBDOMAIN_NAME: pr-${{ github.event.number }}
 ```
 
-Assuming our pull request number is 11, we'd have **pr-11.laravel-harbor.com** as our subdomain when site creation is done.
+Assuming our pull request number is 11, we'd have **pr-11.laravel-harbor.com** as our site when creation is done.
+
+If you omit [FORGE_DOMAIN](/docs/configuration#forge-domain) (or set it to `on-forge.com`), Harbor uses Forge's free on-forge.com domain and always suffixes the label, for example `https://pr-11-1a2b3c.on-forge.com`.
+
 
 If you don't want to use the default PHP version used by the Laravel Forge, you could define your own. To do so, set [FORGE_PHP_VERSION](/docs/configuration#forge-php-version) to a version that is already installed on your Forge server.
 
