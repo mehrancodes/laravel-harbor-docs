@@ -33,3 +33,24 @@ document.querySelectorAll('pre code').forEach((block) => {
 
     hljs.highlightElement(block);
 });
+
+document.querySelectorAll('[data-copy-target]').forEach((button) => {
+    button.addEventListener('click', async () => {
+        const target = document.querySelector(button.getAttribute('data-copy-target'));
+
+        if (!target) {
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(target.innerText);
+            const original = button.textContent;
+            button.textContent = 'Copied';
+            setTimeout(() => {
+                button.textContent = original;
+            }, 1600);
+        } catch (error) {
+            button.textContent = 'Copy failed';
+        }
+    });
+});

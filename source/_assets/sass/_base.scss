@@ -1,5 +1,18 @@
+html {
+    overflow-x: hidden;
+}
+
 body {
     font-size: 15px;
+    overflow-x: hidden;
+}
+
+summary {
+    list-style: none;
+}
+
+summary::-webkit-details-marker {
+    display: none;
 }
 
 a {
@@ -29,6 +42,7 @@ code {
     @apply py-px;
     @apply rounded;
     @apply text-sm;
+    overflow-wrap: anywhere;
 }
 
 code.hljs {

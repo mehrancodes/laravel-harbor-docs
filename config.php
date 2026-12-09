@@ -7,6 +7,8 @@ return [
     'production' => false,
     'siteName' => 'Laravel Harbor',
     'siteDescription' => 'Harbor is a CLI that gives each pull request its own Laravel Forge site, on Forge\'s free on-forge.com domain (no custom domain needed), and removes it when the PR closes.',
+    'harborRelease' => 'v2.2.1',
+    'githubStars' => 102,
 
     // Algolia DocSearch credentials
     'docsearchApiKey' => env('DOCSEARCH_KEY'),

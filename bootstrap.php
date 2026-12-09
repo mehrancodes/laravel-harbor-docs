@@ -1,5 +1,6 @@
 <?php
 
+use App\Listeners\FetchGitHubStats;
 use App\Listeners\GenerateSitemap;
 use TightenCo\Jigsaw\Jigsaw;
 
@@ -17,5 +18,6 @@ use TightenCo\Jigsaw\Jigsaw;
  * });
  */
 
+$events->beforeBuild(FetchGitHubStats::class);
 $events->afterBuild(GenerateSitemap::class);
 
