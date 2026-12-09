@@ -72,8 +72,9 @@ description: Harbor is a CLI that gives each pull request its own Laravel Forge 
 
     <section class="mx-auto w-full max-w-3xl pb-10 sm:pb-12" aria-labelledby="quick-start-heading">
         <h2 id="quick-start-heading" class="text-2xl sm:text-3xl font-bold text-gray-900 text-center mb-3">Quick start</h2>
-        <p class="text-sm sm:text-base text-gray-700 text-center mb-5">
-            Pin Harbor <code class="text-sm">^2.2</code> in GitHub Actions.
+        <p class="text-sm sm:text-base text-gray-700 text-center mb-5 text-pretty">
+            Pin Harbor in GitHub Actions.
+            Add <code class="text-sm">FORGE_TOKEN</code>, <code class="text-sm">FORGE_ORGANIZATION</code>, and <code class="text-sm">FORGE_SERVER</code> as repository secrets, open a pull request, and Harbor creates a preview site.
             See the <a href="/docs/harbor-with-laravel">Laravel example</a> for the full workflow.
         </p>
         <div class="rounded-xl overflow-hidden shadow-lg bg-gray-900 text-left min-w-0">
