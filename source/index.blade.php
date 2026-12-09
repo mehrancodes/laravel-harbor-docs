@@ -73,7 +73,7 @@ description: Harbor is a CLI that gives each pull request its own Laravel Forge 
     <section class="mx-auto w-full max-w-3xl pb-10 sm:pb-12" aria-labelledby="quick-start-heading">
         <h2 id="quick-start-heading" class="text-2xl sm:text-3xl font-bold text-gray-900 text-center mb-3">Quick start</h2>
         <p class="text-sm sm:text-base text-gray-700 text-center mb-5">
-            Pin Harbor <code class="text-sm">^2.2</code> in GitHub Actions. Omit <code class="text-sm">FORGE_DOMAIN</code> to get a free <code class="text-sm">on-forge.com</code> URL.
+            Pin Harbor <code class="text-sm">^2.2</code> in GitHub Actions.
             See the <a href="/docs/harbor-with-laravel">Laravel example</a> for the full workflow.
         </p>
         <div class="rounded-xl overflow-hidden shadow-lg bg-gray-900 text-left min-w-0">
@@ -107,7 +107,6 @@ jobs:
           FORGE_GIT_REPOSITORY: ${{ github.repository }}
           FORGE_GIT_BRANCH: ${{ github.head_ref }}
           SUBDOMAIN_NAME: pr-${{ github.event.number }}
-          # Omit FORGE_DOMAIN to use Forge's free on-forge.com URL
         run: harbor provision</code></pre>
             @endverbatim
         </div>
