@@ -33,7 +33,7 @@ Every Forge account belongs to an organization. Harbor requires the organization
 See the [FORGE_ORGANIZATION](/docs/configuration#forge-organization) configuration reference for how to find your slug and configure it in GitHub Actions.
 
 #### Forge API token scopes
-Harbor v2 may call endpoints that were not used by v1. Regenerate or update your Forge API token with the scopes Harbor actually uses — see the scope table on [FORGE_ORGANIZATION](/docs/configuration#forge-organization) in the configuration reference.
+Harbor v2 may call endpoints that were not used by v1. Regenerate or update your Forge API token with the scopes Harbor actually uses - see the scope table on [FORGE_ORGANIZATION](/docs/configuration#forge-organization) in the configuration reference.
 
 At minimum: `organization:view`, `server:view`, `site:create`, `site:delete`, `site:manage-project`, `site:manage-deploys`. Add `site:manage-environment`, `site:manage-nginx`, `site:manage-ssl`, `site:meta`, `site:manage-notifications`, `site:manage-commands`, and the `server:create-*` / `server:delete-*` scopes when you use the matching Harbor options.
 
@@ -91,7 +91,7 @@ For local testing:
 composer global require mehrancodes/laravel-harbor:^2.0 -W
 ```
 
-> Harbor is installed with `composer global require` so the `harbor` CLI is available on the runner PATH. This is the pattern used in all Harbor workflow examples — not `composer create-project`.
+> Harbor is installed with `composer global require` so the `harbor` CLI is available on the runner PATH. This is the pattern used in all Harbor workflow examples - not `composer create-project`.
 
 ##### Composer install fails with "requirements could not be resolved"
 

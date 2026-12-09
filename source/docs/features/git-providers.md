@@ -19,7 +19,7 @@ Harbor and Forge each talk to Git for a different reason:
 `FORGE_GIT_PROVIDER` is always set (default `github`).  
 `FORGE_GIT_API_PROVIDER` is **optional**. When unset, Harbor reuses `FORGE_GIT_PROVIDER`. For `custom`, Harbor infers the API from a `github.com` or `gitlab.com` `FORGE_GIT_REPOSITORY_URL`.
 
-You only need `FORGE_GIT_API_PROVIDER` when those two jobs diverge and Harbor cannot infer it — typically `custom` pointing at a self-hosted host (for example `git@gitlab.example.com:…`).
+You only need `FORGE_GIT_API_PROVIDER` when those two jobs diverge and Harbor cannot infer it - typically `custom` pointing at a self-hosted host (for example `git@gitlab.example.com:…`).
 
 ![How Harbor splits clone vs API](/assets/docs/git-provider-vs-api-provider.svg)
 
@@ -40,7 +40,7 @@ See also the [configuration reference](/docs/configuration#forge-git-provider).
 
 ---
 
-### [Case 1 — GitHub (native)](#case-github) {#case-github}
+### [Case 1 - GitHub (native)](#case-github) {#case-github}
 
 Forge’s GitHub integration clones the repo. Harbor can reuse `github` for the API, so leave `FORGE_GIT_API_PROVIDER` unset.
 
@@ -61,7 +61,7 @@ Optional PR comments: see [Announcement Comments](/docs/features/announcement-co
 
 ---
 
-### [Case 2 — GitLab.com (native)](#case-gitlab) {#case-gitlab}
+### [Case 2 - GitLab.com (native)](#case-gitlab) {#case-gitlab}
 
 Same pattern as GitHub: one provider covers clone and API.
 
@@ -80,7 +80,7 @@ GIT_TOKEN: ${{ secrets.GITLAB_TOKEN }} # PAT / project token with api scope
 
 ---
 
-### [Case 3 — Self-hosted GitLab already linked in Forge](#case-gitlab-custom) {#case-gitlab-custom}
+### [Case 3 - Self-hosted GitLab already linked in Forge](#case-gitlab-custom) {#case-gitlab-custom}
 
 Use Forge’s `gitlab-custom` source-control connection. Harbor can treat that as the API provider too.
 
@@ -98,11 +98,11 @@ GIT_TOKEN: ${{ secrets.GITLAB_TOKEN }}
 GIT_API_URL: https://gitlab.example.com/api/v4
 ```
 
-No `FORGE_GIT_API_PROVIDER` needed — it defaults to `gitlab-custom`.
+No `FORGE_GIT_API_PROVIDER` needed - it defaults to `gitlab-custom`.
 
 ---
 
-### [Case 4 — Custom clone URL + Harbor Git API](#case-custom-with-api) {#case-custom-with-api}
+### [Case 4 - Custom clone URL + Harbor Git API](#case-custom-with-api) {#case-custom-with-api}
 
 **This is the main reason `FORGE_GIT_API_PROVIDER` exists.**
 
@@ -141,7 +141,7 @@ When using a GitHub App token, the app needs **Administration: Read & write** on
 
 ---
 
-### [Case 5 — Custom clone URL + BYO deploy key](#case-custom-byo) {#case-custom-byo}
+### [Case 5 - Custom clone URL + BYO deploy key](#case-custom-byo) {#case-custom-byo}
 
 Forge still needs `custom` + `FORGE_GIT_REPOSITORY_URL`. You attach the deploy key yourself, so Harbor does not need a Git API.
 
@@ -159,7 +159,7 @@ Add the public key to the repo’s deploy keys before (or right after) the first
 
 ---
 
-### [Case 6 — Bitbucket](#case-bitbucket) {#case-bitbucket}
+### [Case 6 - Bitbucket](#case-bitbucket) {#case-bitbucket}
 
 ```yaml
 FORGE_GIT_PROVIDER: bitbucket
@@ -181,10 +181,10 @@ When `FORGE_DEPLOY_KEY=true`:
 3. Harbor creates the Forge site with `public_deploy_key` and `private_deploy_key`.
 4. On teardown, Harbor removes the matching key from the provider.
 
-`FORGE_GITHUB_DEPLOY_KEY` still works but is **deprecated** — prefer `FORGE_DEPLOY_KEY`.
+`FORGE_GITHUB_DEPLOY_KEY` still works but is **deprecated** - prefer `FORGE_DEPLOY_KEY`.
 
 #### [BYO deploy keys](#byo-deploy-keys) {#byo-deploy-keys}
-See [case 5](#case-custom-byo). If no API token is set, Harbor prints the public key and continues — you must add it yourself.
+See [case 5](#case-custom-byo). If no API token is set, Harbor prints the public key and continues - you must add it yourself.
 
 ---
 
@@ -198,4 +198,4 @@ See [case 5](#case-custom-byo). If no API token is set, Harbor prints the public
 | Deploy key / comments skipped on `custom` | Self-hosted URL: set `FORGE_GIT_API_PROVIDER` to `github` or `gitlab`, plus `GIT_TOKEN` and `GIT_API_URL` |
 | `403 Forbidden` registering the GitHub deploy key | `GIT_TOKEN` lacks deploy-key permission (GitHub App: **Administration: Read & write**) |
 | Self-hosted API / deploy-key register fails | `GIT_API_URL` (include `/api/v4` for GitLab) and token scopes |
-| Comments not posted | `GIT_COMMENT_ENABLED`, `GIT_TOKEN`, `GIT_ISSUE_NUMBER`, and a supported API provider — see [Announcement Comments](/docs/features/announcement-comments) |
+| Comments not posted | `GIT_COMMENT_ENABLED`, `GIT_TOKEN`, `GIT_ISSUE_NUMBER`, and a supported API provider - see [Announcement Comments](/docs/features/announcement-comments) |

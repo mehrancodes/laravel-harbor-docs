@@ -70,7 +70,7 @@ concurrency:
   cancel-in-progress: false
 ```
 
-- **Why**: GitHub can start two runs for the same pull request at once — for example quick successive pushes, or reopening a pull request after pushing to it. Both runs then try to create the same site, and the second fails with `site: The site must be installed before it can be deployed.`
+- **Why**: GitHub can start two runs for the same pull request at once - for example quick successive pushes, or reopening a pull request after pushing to it. Both runs then try to create the same site, and the second fails with `site: The site must be installed before it can be deployed.`
 - **How it works**: Runs in the same group queue up instead of overlapping. Use the same group in your [harbor-cleanup workflow](/docs/teardown) so teardown waits for a running provision.
 - **Keep `cancel-in-progress: false`**: cancelling a provision halfway can leave a half-created site behind.
 
@@ -96,7 +96,7 @@ concurrency:
   run: harbor provision
 ```
 
-- **Environment Variables**: Sets up necessary variables for Harbor provisioning. `FORGE_DOMAIN` is optional — omit it (or set `on-forge.com`) to use Forge's free [on-forge.com domain](/docs/configuration#forge-domain). Set [FORGE_DOMAIN](/docs/configuration#forge-domain) to a host you already point at the server when you want a custom domain instead.
+- **Environment Variables**: Sets up necessary variables for Harbor provisioning. `FORGE_DOMAIN` is optional - omit it (or set `on-forge.com`) to use Forge's free [on-forge.com domain](/docs/configuration#forge-domain). Set [FORGE_DOMAIN](/docs/configuration#forge-domain) to a host you already point at the server when you want a custom domain instead.
 - **Command**: Executes `harbor provision`.
 
 
@@ -108,7 +108,7 @@ concurrency:
 ## Utilizing the Workflow
 
 Once set up, the workflow automatically runs based on the defined triggers. Monitor progress in the 'Actions' tab.
-Given the workflow above, after the GitHub Action is done running, we expect a site on your Forge server at `https://add-user-notification-<hash>.on-forge.com` — Harbor always suffixes the on-forge label with a stable hash. See [FORGE_DOMAIN](/docs/configuration#forge-domain).
+Given the workflow above, after the GitHub Action is done running, we expect a site on your Forge server at `https://add-user-notification-<hash>.on-forge.com` - Harbor always suffixes the on-forge label with a stable hash. See [FORGE_DOMAIN](/docs/configuration#forge-domain).
 
 To use a custom domain instead, set `FORGE_DOMAIN` to that host. Custom domains are not hash-suffixed.
 

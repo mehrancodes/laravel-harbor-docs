@@ -47,24 +47,24 @@ Harbor only calls Forge endpoints that map to the scopes below. You do **not** n
 
 | Scope | Required when |
 |---|---|
-| `organization:view` | Always — org-scoped API (`/api/orgs/{slug}/...`) |
-| `server:view` | Always — read server, list sites, list daemons/jobs/databases |
-| `site:create` | Provision — create preview sites (includes git repo settings on create) |
-| `site:delete` | Teardown — remove preview sites |
-| `site:meta` | Aliases — add extra domains after site creation |
-| `site:manage-project` | Provision — repository, branch, and deploy key on new sites |
-| `site:manage-environment` | Optional env keys — read/update `.env` |
+| `organization:view` | Always - org-scoped API (`/api/orgs/{slug}/...`) |
+| `server:view` | Always - read server, list sites, list daemons/jobs/databases |
+| `site:create` | Provision - create preview sites (includes git repo settings on create) |
+| `site:delete` | Teardown - remove preview sites |
+| `site:meta` | Aliases - add extra domains after site creation |
+| `site:manage-project` | Provision - repository, branch, and deploy key on new sites |
+| `site:manage-environment` | Optional env keys - read/update `.env` |
 | `site:manage-deploys` | Deploy script, deploy site, quick deploy |
 | `site:manage-nginx` | Custom Nginx config / template variables |
 | `site:manage-commands` | `FORGE_COMMAND` and similar site commands |
-| `site:manage-ssl` | `FORGE_SSL_REQUIRED` — Let's Encrypt certificates |
-| `site:manage-notifications` | `FORGE_WEBHOOK_URL` — deployment webhooks |
+| `site:manage-ssl` | `FORGE_SSL_REQUIRED` - Let's Encrypt certificates |
+| `site:manage-notifications` | `FORGE_WEBHOOK_URL` - deployment webhooks |
 | `server:create-databases` | `FORGE_DB_CREATION_REQUIRED` |
 | `server:delete-databases` | Teardown / `FORGE_FORCE_DELETE_OLD_DATABASE` |
 | `server:create-daemons` | `FORGE_DAEMONS`, `FORGE_QUEUE_WORKERS`, Inertia SSR |
-| `server:delete-daemons` | Teardown — remove daemons created for the preview |
+| `server:delete-daemons` | Teardown - remove daemons created for the preview |
 | `server:create-schedulers` | `FORGE_JOB_SCHEDULER` |
-| `server:delete-schedulers` | Teardown — remove scheduled jobs |
+| `server:delete-schedulers` | Teardown - remove scheduled jobs |
 
 **Not used by Harbor v2:** `site:manage-queues` (queue workers are created as server daemons, not Forge site queue workers).
 
@@ -91,13 +91,13 @@ FORGE_GIT_BRANCH: ${{ github.head_ref }}
 ```
 
 ###### [FORGE_DOMAIN](#forge-domain) {#forge-domain}
-The domain Harbor creates the Forge site on. Harbor supports two modes: Forge's free `on-forge.com` vanity domain (the easy way to start — no custom domain or wildcard DNS), and a custom domain you already point at the server.
+The domain Harbor creates the Forge site on. Harbor supports two modes: Forge's free `on-forge.com` vanity domain (the easy way to start - no custom domain or wildcard DNS), and a custom domain you already point at the server.
 
-**Harbor default:** empty. An empty value (or `on-forge.com`) uses Forge's free [`on-forge.com` vanity domain](https://laravel.com/forge/docs/sites/the-basics#forge-domain) — Forge also calls this a "Forge domain". Harbor trims whitespace and compares the value case-insensitively, so `On-Forge.com` is treated the same as `on-forge.com`.
+**Harbor default:** empty. An empty value (or `on-forge.com`) uses Forge's free [`on-forge.com` vanity domain](https://laravel.com/forge/docs/sites/the-basics#forge-domain) - Forge also calls this a "Forge domain". Harbor trims whitespace and compares the value case-insensitively, so `On-Forge.com` is treated the same as `on-forge.com`.
 
-Forge serves these vanity domains over HTTPS (proxied through Cloudflare) and recommends them for [previews, staging, or testing with no DNS setup](https://laravel.com/forge/docs/sites/domains#forge-domains) — not production. Harbor sends `domain_mode: on-forge` on Forge's [create-site API](https://laravel.com/forge/docs/api-reference/sites/create-site) and always supplies a site `name` (the subdomain label only).
+Forge serves these vanity domains over HTTPS (proxied through Cloudflare) and recommends them for [previews, staging, or testing with no DNS setup](https://laravel.com/forge/docs/sites/domains#forge-domains) - not production. Harbor sends `domain_mode: on-forge` on Forge's [create-site API](https://laravel.com/forge/docs/api-reference/sites/create-site) and always supplies a site `name` (the subdomain label only).
 
-**On-forge.com names are global across all Forge users**, so a plain label such as `pr-42` may already belong to someone else. Harbor therefore **always** names the site `<label>-<hash>` — for example `https://pr-42-1a2b3c.on-forge.com`. There is no plain-name attempt and no retry.
+**On-forge.com names are global across all Forge users**, so a plain label such as `pr-42` may already belong to someone else. Harbor therefore **always** names the site `<label>-<hash>` - for example `https://pr-42-1a2b3c.on-forge.com`. There is no plain-name attempt and no retry.
 
 The label is [SUBDOMAIN_NAME](#subdomain-name) if you set it, otherwise the formatted [FORGE_GIT_BRANCH](#forge-git-branch) (see [FORGE_SUBDOMAIN_PATTERN](#forge-subdomain-pattern)). Harbor lowercases the label (Forge compares names case-insensitively). The hash is the first 6 hex characters of `sha1("<server id>|<repository>|<lowercased label>")`, using [FORGE_SERVER](#forge-server) and [FORGE_GIT_REPOSITORY](#forge-git-repository). Those inputs are stable between runs of the same preview, so provision re-runs and teardown always resolve the same name.
 
@@ -118,7 +118,7 @@ Harbor does not retry. Lookup on provision re-runs and teardown matches the suff
 Use on-forge.com (omit `FORGE_DOMAIN`, or set it to `on-forge.com`):
 
 ```yaml
-# FORGE_DOMAIN omitted — Harbor uses on-forge.com
+# FORGE_DOMAIN omitted - Harbor uses on-forge.com
 SUBDOMAIN_NAME: pr-${{ github.event.number }}
 ```
 
@@ -152,7 +152,7 @@ FORGE_GIT_REPOSITORY_URL: git@gitlab.example.com:my-group/my-project.git
 ###### [FORGE_GIT_API_PROVIDER](#forge-git-api-provider) {#forge-git-api-provider}
 Optional. The Git API Harbor uses for deploy keys and [announcement comments](/docs/features/announcement-comments) on pull/merge requests.
 
-Defaults to `FORGE_GIT_PROVIDER`. For `custom`, Harbor infers `github` / `gitlab` from a `github.com` / `gitlab.com` `FORGE_GIT_REPOSITORY_URL`. Set it only when Harbor cannot infer the API — usually `custom` pointing at a self-hosted host:
+Defaults to `FORGE_GIT_PROVIDER`. For `custom`, Harbor infers `github` / `gitlab` from a `github.com` / `gitlab.com` `FORGE_GIT_REPOSITORY_URL`. Set it only when Harbor cannot infer the API - usually `custom` pointing at a self-hosted host:
 
 ```yaml
 FORGE_GIT_PROVIDER: custom
@@ -161,7 +161,7 @@ FORGE_GIT_API_PROVIDER: gitlab
 
 Supported values: `github`, `gitlab`, `gitlab-custom`.
 
-Full worked examples: [Git Providers — which case am I?](/docs/features/git-providers#which-case).
+Full worked examples: [Git Providers - which case am I?](/docs/features/git-providers#which-case).
 
 ###### [GIT_API_URL](#git-api-url) {#git-api-url}
 Optional base URL for self-hosted GitHub or GitLab APIs.
@@ -303,13 +303,13 @@ FORGE_DIRECTORY: /public
 ###### [FORGE_ROOT_DIRECTORY](#forge-root-directory) {#forge-root-directory}
 Optional. Sets Forge's application **root directory** (`root_directory` on the [create-site API](https://laravel.com/forge/docs/api-reference/sites/create-site)) when Harbor creates the site.
 
-Use this when the app does not live at the repository root — for example a monorepo where Laravel sits under `/apps/api`. Forge added this so you can [serve applications housed within monorepos](https://laravel.com/forge/docs/changelog).
+Use this when the app does not live at the repository root - for example a monorepo where Laravel sits under `/apps/api`. Forge added this so you can [serve applications housed within monorepos](https://laravel.com/forge/docs/changelog).
 
 **Default:** unset. When omitted or empty, Harbor does not send `root_directory`, so Forge applies its own default.
 
 The value must not contain whitespace (Forge's API pattern is `^[^\s]+$`). Harbor passes the string through unchanged.
 
-This is separate from [FORGE_DIRECTORY](#forge-directory) (`web_directory`), which is the directory Nginx serves — typically `/public` relative to the application root.
+This is separate from [FORGE_DIRECTORY](#forge-directory) (`web_directory`), which is the directory Nginx serves - typically `/public` relative to the application root.
 
 ```yaml
 FORGE_ROOT_DIRECTORY: /apps/api
@@ -367,7 +367,7 @@ FORGE_DB_NAME: custom_db_name
 ###### [FORGE_SSL_REQUIRED](#forge-ssl-required) {#forge-ssl-required}
 Whether Harbor should request a Let's Encrypt certificate for a **custom-domain** site. Harbor's default is `false`. See Forge's [domains and certificates](https://laravel.com/forge/docs/sites/domains) docs for Let's Encrypt and custom certificates.
 
-Forge's [on-forge.com domains](https://laravel.com/forge/docs/sites/domains#forge-domains) already serve HTTPS through Cloudflare, so Harbor skips Let's Encrypt when it is using an on-forge domain — even if you set `FORGE_SSL_REQUIRED=true`. Harbor still writes `APP_URL` in the site `.env` to the suffixed https URL.
+Forge's [on-forge.com domains](https://laravel.com/forge/docs/sites/domains#forge-domains) already serve HTTPS through Cloudflare, so Harbor skips Let's Encrypt when it is using an on-forge domain - even if you set `FORGE_SSL_REQUIRED=true`. Harbor still writes `APP_URL` in the site `.env` to the suffixed https URL.
 
 For custom domains, set this to `true` so Harbor requests a certificate, uses `https://` in the site link, and writes that https URL to `APP_URL`. You need DNS for that host (typically [a wildcard record](https://en.wikipedia.org/wiki/Wildcard_DNS_record) pointing at your Forge server).
 
