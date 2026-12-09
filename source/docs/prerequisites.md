@@ -28,7 +28,7 @@ Harbor v2 requires your Forge **organization slug** so API calls are scoped corr
 
 ### Steps to obtain:
 - **Log in to Forge:** Open [forge.laravel.com](https://forge.laravel.com/sign-in) and select your organization.
-- **Copy the slug from the URL:** `https://forge.laravel.com/orgs/{slug}` — use `{slug}` as the value for `FORGE_ORGANIZATION`.
+- **Copy the slug from the URL:** `https://forge.laravel.com/orgs/{slug}` - use `{slug}` as the value for `FORGE_ORGANIZATION`.
 
 Store it as a GitHub Actions secret named `FORGE_ORGANIZATION`, or as a repository variable if the slug is not sensitive.
 
@@ -39,7 +39,7 @@ A Forge API token is required to authenticate Harbor with Forge.
 ### Steps to obtain and secure:
 - **Access Forge Dashboard:** Log in to your Forge account.
 - **Navigate to API Management:** Find the [API section](https://laravel.com/forge/docs/api) where you can manage and create tokens.
-- **Create a New Token:** Enable the Forge scopes Harbor uses — see the [scope table](/docs/configuration#forge-organization) on the configuration page. At minimum: `organization:view`, `server:view`, `site:create`, `site:delete`, `site:manage-project`, `site:manage-deploys`.
+- **Create a New Token:** Enable the Forge scopes Harbor uses - see the [scope table](/docs/configuration#forge-organization) on the configuration page. At minimum: `organization:view`, `server:view`, `site:create`, `site:delete`, `site:manage-project`, `site:manage-deploys`.
 - **Store as a GitHub secret:** Create a repository secret named `FORGE_TOKEN` and paste the token value.
 
 ### GitHub Actions secrets to configure

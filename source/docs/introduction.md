@@ -21,10 +21,10 @@ At this juncture, John's colleague faces two testing options: either pull the br
 Firstly, David has to wait for John to finish testing before starting his own. Secondly, John's changes must be released only when the dev branch is unblocked and confirmed safe by David's changes. In larger development teams with over four developers, these conflicts and the waiting time for using shared environments can result in significant productivity costs.
 
 ### Harbor: A Game-Changer in Development Efficiency
-Enter Harbor, a revolutionary CLI tool that transforms this cumbersome process. Now, when John creates a pull request, Harbor seamlessly leverages GitHub Actions to provision a dedicated site on the Laravel Forge server. This site comes pre-configured with everything needed—database setup, seeders, task schedulers, and a hostname tailored to the pull request (Forge's free [on-forge.com domain](/docs/configuration#forge-domain), or a subdomain on a domain you already own).
+Enter Harbor, a revolutionary CLI tool that transforms this cumbersome process. Now, when John creates a pull request, Harbor seamlessly leverages GitHub Actions to provision a dedicated site on the Laravel Forge server. This site comes pre-configured with everything needed - database setup, seeders, task schedulers, and a hostname tailored to the pull request (Forge's free [on-forge.com domain](/docs/configuration#forge-domain), or a subdomain on a domain you already own).
 
 With Harbor, developers can thoroughly test changes without merging to the main branch, eliminating conflicts and reducing waiting times. When the pull request is ready for release, a simple merge triggers Harbor to efficiently clean up the site and associated resources from the Forge server.
 
-Efficiency, collaboration, and speed — Harbor is the missing piece in your development toolkit.
+Efficiency, collaboration, and speed - Harbor is the missing piece in your development toolkit.
 
 > **Using Harbor v1 workflows?** Harbor v2 requires `FORGE_ORGANIZATION` and uses Forge's organization-scoped API. See [Upgrading to v2](/docs/upgrade-to-v2) before updating your Harbor installation. 

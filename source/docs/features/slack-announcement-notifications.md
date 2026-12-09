@@ -30,4 +30,4 @@ SLACK_CHANNEL: "#deployments"  # Replace this with the channel where you invited
 #### Note:
 The Slack notification is sent only when the site is first created. Subsequent pushes to the same pull request do not trigger another notification.
 
-The Environment URL in the message is the created site's URL. On Forge's free `on-forge.com` domain that includes Harbor's stable hash suffix — see [FORGE_DOMAIN](/docs/configuration#forge-domain).
+The Environment URL in the message is the created site's URL. On Forge's free `on-forge.com` domain that includes Harbor's stable hash suffix - see [FORGE_DOMAIN](/docs/configuration#forge-domain).
