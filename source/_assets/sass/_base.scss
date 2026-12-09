@@ -2,6 +2,13 @@ html {
     overflow-x: hidden;
 }
 
+.hero-og {
+    background-color: #fafafa;
+    background-image:
+        radial-gradient(circle at 12% 18%, rgba(15, 118, 110, 0.10) 0, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(15, 118, 110, 0.08) 0, transparent 40%);
+}
+
 body {
     font-size: 15px;
     overflow-x: hidden;

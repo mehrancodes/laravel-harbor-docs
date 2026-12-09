@@ -19,7 +19,7 @@ export default {
           'Montserrat', 'ui-sans-serif', 'system-ui', 'sans-serif',
         ],
         mono: [
-          'monospace',
+          'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace',
         ],
       },
       colors: {
