@@ -315,7 +315,7 @@ This is separate from [FORGE_DIRECTORY](#forge-directory) (`web_directory`), whi
 FORGE_ROOT_DIRECTORY: /apps/api
 ```
 
-Example in a provision workflow:
+Example in a harbor-deploy workflow:
 
 ```yaml
 - name: Start Provisioning
@@ -382,7 +382,7 @@ This flag maps to Forge's [Push to deploy](https://laravel.com/forge/docs/sites/
 FORGE_QUICK_DEPLOY: true
 ```
 
-**Caution**: If you intend to enable this feature on your site, ensure the provision workflow does not get triggered when updating your pull request or branch.
+**Caution**: If you intend to enable this feature on your site, ensure the harbor-deploy workflow does not get triggered when updating your pull request or branch.
 
 ###### [FORGE_WAIT_ON_SSL](#forge-wait-on-ssl) {#forge-wait-on-ssl}
 A flag to pause the provisioning process until the SSL setup completes. By default, it's set to true, ensuring that the provisioning doesn't proceed until the SSL is fully set up.

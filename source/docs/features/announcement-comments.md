@@ -21,7 +21,7 @@ If no token is configured or the provider is unsupported (for example `custom` w
 Harbor posts to `POST /repos/{repo}/issues/{number}/comments` using the GitHub REST API.
 
 #### [Workflow configuration](#github-workflow-configuration) {#github-workflow-configuration}
-Add these environment variables to your provision workflow (for example `provision.yml`):
+Add these environment variables to your harbor-deploy workflow (for example `harbor-deploy.yml`):
 
 ```yaml
 FORGE_GIT_PROVIDER: github
@@ -41,7 +41,7 @@ GIT_ISSUE_NUMBER: ${{ github.event.number }}
 Harbor posts to `POST /projects/{repo}/merge_requests/{iid}/notes` using the GitLab REST API. Use the merge request **iid** (the project-scoped number shown in the MR URL), not the global merge request id.
 
 #### [Workflow configuration](#gitlab-workflow-configuration) {#gitlab-workflow-configuration}
-Create a GitLab personal access token with **`api`** scope and store it as a workflow secret (for example `GITLAB_TOKEN`). Then configure your provision workflow:
+Create a GitLab personal access token with **`api`** scope and store it as a workflow secret (for example `GITLAB_TOKEN`). Then configure your harbor-deploy workflow:
 
 ```yaml
 FORGE_GIT_PROVIDER: gitlab

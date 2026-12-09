@@ -16,10 +16,10 @@ export default {
     extend: {
       fontFamily: {
         sans: [
-          'Montserrat', 'inter'
+          'Montserrat', 'ui-sans-serif', 'system-ui', 'sans-serif',
         ],
         mono: [
-          'monospace',
+          'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace',
         ],
       },
       colors: {
@@ -85,7 +85,7 @@ export default {
           'accent-100': '#a7ffeb',
           'accent-200': '#64ffda',
           'accent-400': '#1de9b6',
-          'accent-700': '#00bfa5',
+          'accent-700': '#0f766e',
         },
         indigo: {
           50: '#e8eaf6',

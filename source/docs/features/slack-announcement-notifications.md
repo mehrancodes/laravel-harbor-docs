@@ -19,7 +19,7 @@ Begin by creating a new Slack app within your Slack workspace. Once your Slack a
 Navigate to your GitHub repository settings and create a new secret with the OAuth Access token obtained from Slack.
 
 #### [Configure Environment Variables](#configure-environment-variables) {#configure-environment-variables}
-Edit the `preview-provision.yml` workflow file in your Laravel Harbor CLI app. Add the following environment variables:
+Edit the `harbor-deploy.yml` workflow file. Add the following environment variables:
 
 ```yaml
 SLACK_ANNOUNCEMENT_ENABLED: true
