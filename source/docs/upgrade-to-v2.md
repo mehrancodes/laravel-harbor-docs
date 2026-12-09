@@ -58,7 +58,7 @@ https://forge.laravel.com/orgs/{your-slug}
 ```
 
 #### 2. Add `FORGE_ORGANIZATION` to your workflows
-Open `preview-provision.yml` and `preview-teardown.yml` (or any workflow that runs Harbor) and add the new key under `env`:
+Open `harbor-deploy.yml` and `harbor-cleanup.yml` (or any workflow that runs Harbor) and add the new key under `env`:
 
 ```yaml
 - name: Start Provisioning

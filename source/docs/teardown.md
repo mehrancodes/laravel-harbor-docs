@@ -16,20 +16,20 @@ First, create the workflow file in your GitHub repository:
 
 1. Go to the 'Actions' tab of your repository.
 2. Choose to set up a workflow yourself.
-3. This creates a new file under `.github/workflows/`. Name it `preview-teardown.yml`.
+3. This creates a new file under `.github/workflows/`. Name it `harbor-cleanup.yml`.
 
 ## Workflow Configuration
 Now it's time to configure our workflow to get triggered when an existing pull request gets merged, or closed.
-As you see, the only changes in the teardown workflow is the pull request type we want our workflow to get triggered on,
-as well as the `harbor teardown` command. It shares the provision workflow's [concurrency group](/docs/provision#one-run-per-pull-request), so teardown waits if a provision is still running.
+As you see, the only changes in the harbor-cleanup workflow is the pull request type we want our workflow to get triggered on,
+as well as the `harbor teardown` command. It shares the harbor-deploy workflow's [concurrency group](/docs/provision#one-run-per-pull-request), so teardown waits if a provision is still running.
 
 ```yaml
-name: preview-teardown
+name: harbor-cleanup
 on:
   pull_request:
     types: [closed]
 jobs:
-  harbor-teardown:
+  harbor-cleanup:
     if: |
       github.event.pull_request.draft == false &&
       contains(github.event.pull_request.title, '[harbor]')
@@ -54,7 +54,7 @@ jobs:
 
 ### Steps to Configure the Workflow
 
-1. Add the complete script into `preview-teardown.yml` in the `.github/workflows` directory.
+1. Add the complete script into `harbor-cleanup.yml` in the `.github/workflows` directory.
 2. Commit and push the changes to your GitHub repository.
 
 ## Utilizing the Workflow

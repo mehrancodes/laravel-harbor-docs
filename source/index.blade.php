@@ -74,28 +74,29 @@ description: Harbor is a CLI that gives each pull request its own Laravel Forge 
         <h2 id="quick-start-heading" class="text-2xl sm:text-3xl font-bold text-gray-900 text-center mb-3">Quick start</h2>
         <p class="text-sm sm:text-base text-gray-700 text-center mb-5 text-pretty">
             Pin Harbor in GitHub Actions.
-            Add your Forge API token, organization, and server, open a pull request, and Harbor creates a preview site.
+            Add your Forge API token, organization, and server, open a pull request, and Harbor creates a preview site, then removes it when the pull request closes.
             See the <a href="/docs/harbor-with-laravel">Laravel example</a> for the full workflow.
         </p>
-        <div class="rounded-xl overflow-hidden shadow-lg bg-gray-900 text-left min-w-0">
-            <div class="flex items-center gap-2 px-3 sm:px-4 min-h-[44px] bg-gray-800 text-gray-200 text-xs sm:text-sm font-medium">
-                <span class="hidden sm:inline-flex gap-1 shrink-0" aria-hidden="true">
-                    <span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-green-400"></span>
-                </span>
-                <span class="truncate min-w-0">preview-provision.yml</span>
-                <button type="button" data-copy-target="#quick-start-snippet" class="ml-auto shrink-0 inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-w-0 sm:px-3 rounded-md text-xs font-semibold text-white bg-transparent border-0 cursor-pointer hover:bg-gray-700 hover:text-white">
-                    Copy
-                </button>
-            </div>
-            @verbatim
-            <pre class="my-0 p-3 sm:p-4 leading-relaxed text-[11px] sm:text-sm overflow-x-auto max-w-full whitespace-pre" tabindex="0"><code id="quick-start-snippet" class="language-yaml">name: preview-provision
+        <div class="space-y-3">
+            <div class="rounded-xl overflow-hidden shadow-lg bg-gray-900 text-left min-w-0">
+                <div class="flex items-center gap-2 px-3 sm:px-4 min-h-[44px] bg-gray-800 text-gray-200 text-xs sm:text-sm font-medium">
+                    <span class="hidden sm:inline-flex gap-1 shrink-0" aria-hidden="true">
+                        <span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-green-400"></span>
+                    </span>
+                    <span class="truncate min-w-0" title=".github/workflows/harbor-deploy.yml">harbor-deploy.yml</span>
+                    <button type="button" data-copy-target="#harbor-deploy-snippet" class="ml-auto shrink-0 inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-w-0 sm:px-3 rounded-md text-xs font-semibold text-white bg-transparent border-0 cursor-pointer hover:bg-gray-700 hover:text-white">
+                        Copy
+                    </button>
+                </div>
+                @verbatim
+                <pre class="my-0 p-3 sm:p-4 leading-relaxed text-[11px] sm:text-sm overflow-x-auto max-w-full whitespace-pre" tabindex="0"><code id="harbor-deploy-snippet" class="language-yaml">name: harbor-deploy
 on:
   pull_request:
-    types: [opened, edited, reopened, synchronize, ready_for_review]
+    types: [opened, synchronize, reopened]
 jobs:
-  harbor-provision:
+  harbor-deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Install Harbor via Composer
@@ -109,7 +110,42 @@ jobs:
           FORGE_GIT_BRANCH: ${{ github.head_ref }}
           SUBDOMAIN_NAME: pr-${{ github.event.number }}
         run: harbor provision</code></pre>
-            @endverbatim
+                @endverbatim
+            </div>
+            <div class="rounded-xl overflow-hidden shadow-lg bg-gray-900 text-left min-w-0">
+                <div class="flex items-center gap-2 px-3 sm:px-4 min-h-[44px] bg-gray-800 text-gray-200 text-xs sm:text-sm font-medium">
+                    <span class="hidden sm:inline-flex gap-1 shrink-0" aria-hidden="true">
+                        <span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-green-400"></span>
+                    </span>
+                    <span class="truncate min-w-0" title=".github/workflows/harbor-cleanup.yml">harbor-cleanup.yml</span>
+                    <button type="button" data-copy-target="#harbor-cleanup-snippet" class="ml-auto shrink-0 inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-w-0 sm:px-3 rounded-md text-xs font-semibold text-white bg-transparent border-0 cursor-pointer hover:bg-gray-700 hover:text-white">
+                        Copy
+                    </button>
+                </div>
+                @verbatim
+                <pre class="my-0 p-3 sm:p-4 leading-relaxed text-[11px] sm:text-sm overflow-x-auto max-w-full whitespace-pre" tabindex="0"><code id="harbor-cleanup-snippet" class="language-yaml">name: harbor-cleanup
+on:
+  pull_request:
+    types: [closed]
+jobs:
+  harbor-cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Harbor via Composer
+        run: composer global require mehrancodes/laravel-harbor:^2.2 -q
+      - name: Start Teardown
+        env:
+          FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}
+          FORGE_ORGANIZATION: ${{ secrets.FORGE_ORGANIZATION }}
+          FORGE_SERVER: ${{ secrets.FORGE_SERVER }}
+          FORGE_GIT_REPOSITORY: ${{ github.repository }}
+          FORGE_GIT_BRANCH: ${{ github.head_ref }}
+          SUBDOMAIN_NAME: pr-${{ github.event.number }}
+        run: harbor teardown</code></pre>
+                @endverbatim
+            </div>
         </div>
     </section>
 
@@ -171,9 +207,9 @@ jobs:
                             </div>
                         </div>
                         <div class="min-w-0">
-                            <h3 class="text-base font-semibold mt-0 mb-2">Add the workflow</h3>
+                            <h3 class="text-base font-semibold mt-0 mb-2">Add the workflows</h3>
                             <p class="text-sm text-gray-700 my-0">
-                                Add a GitHub Actions workflow that installs Harbor and runs <code>harbor provision</code> when a pull request is opened or updated.
+                                Add <code>harbor-deploy.yml</code> to run <code>harbor provision</code> when a pull request is opened or updated, and <code>harbor-cleanup.yml</code> to run <code>harbor teardown</code> when it closes.
                             </p>
                         </div>
                     </div>

@@ -14,19 +14,19 @@ First, create the workflow file in your GitHub repository:
 
 1. Go to the 'Actions' tab of your repository.
 2. Choose to set up a workflow yourself.
-3. This creates a new file under `.github/workflows/`. Name it `preview-provision.yml`.
+3. This creates a new file under `.github/workflows/`. Name it `harbor-deploy.yml`.
 
 ## Workflow Configuration
 Now let's start with this simple workflow ready for a Laravel project.
 Assuming we have some changes in a branch named `add-user-notification`, we want to have a preview environment ready for us after we created a pull request for it. 
 
 ```yaml
-name: preview-provision
+name: harbor-deploy
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize, ready_for_review]
 jobs:
-  harbor-provision:
+  harbor-deploy:
     if: |
       github.event.pull_request.draft == false &&
       contains(github.event.pull_request.title, '[harbor]')
@@ -54,7 +54,7 @@ jobs:
 #### Conditional Execution Block
 
 ```yaml
-harbor-provision:
+harbor-deploy:
   if: |
     github.event.pull_request.draft == false &&
     contains(github.event.pull_request.title, '[harbor]')
@@ -71,7 +71,7 @@ concurrency:
 ```
 
 - **Why**: GitHub can start two runs for the same pull request at once — for example quick successive pushes, or reopening a pull request after pushing to it. Both runs then try to create the same site, and the second fails with `site: The site must be installed before it can be deployed.`
-- **How it works**: Runs in the same group queue up instead of overlapping. Use the same group in your [teardown workflow](/docs/teardown) so teardown waits for a running provision.
+- **How it works**: Runs in the same group queue up instead of overlapping. Use the same group in your [harbor-cleanup workflow](/docs/teardown) so teardown waits for a running provision.
 - **Keep `cancel-in-progress: false`**: cancelling a provision halfway can leave a half-created site behind.
 
 #### Harbor Installation Step
@@ -102,7 +102,7 @@ concurrency:
 
 ### Steps to Configure the Workflow
 
-1. Add the complete script into `preview-provision.yml` in the `.github/workflows` directory.
+1. Add the complete script into `harbor-deploy.yml` in the `.github/workflows` directory.
 2. Commit and push the changes to your GitHub repository.
 
 ## Utilizing the Workflow

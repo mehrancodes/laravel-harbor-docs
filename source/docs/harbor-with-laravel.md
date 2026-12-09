@@ -20,15 +20,15 @@ Let's start by making sure your Laravel Forge server is ready for site provision
 
 Once you've got Laravel Forge set up, you're ready to get your Laravel project up and running quickly. It's pretty easy to customize the Harbor site creation and deployment process. Harbor lets us easily configure it via the environment keys it uses to provision our site. Required keys include the Forge API token, server ID, and organization slug (`FORGE_ORGANIZATION`). A custom domain is not required — Harbor can use Forge's free [on-forge.com domains](/docs/configuration#forge-domain). Other optional keys help with challenges you might run into during provision.
 
-Let’s start by adding our first GItHub workflow. For our Laravel project, we'd add a new file called "preview-provision.yml" under ".github/workflows/". Know more about [GitHub workflows.](https://docs.github.com/en/actions/using-workflows)
+Let’s start by adding our first GitHub workflow. For our Laravel project, we'd add a new file called `harbor-deploy.yml` under `.github/workflows/`. Know more about [GitHub workflows.](https://docs.github.com/en/actions/using-workflows)
 
 ```yaml
-name: preview-provision
+name: harbor-deploy
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize, ready_for_review]
 jobs:
-  harbor-provision:
+  harbor-deploy:
     if: |
       github.event.pull_request.draft == false &&
       (
@@ -116,21 +116,21 @@ GIT_TOKEN: ${{ github.token }}
 GIT_ISSUE_NUMBER: ${{ github.event.number }}
 ```
 
-After you add **"[harbor]"** to your pull request, the workflow 'preview-provision' should be triggered to provision the site, and update it every time you commit a new change.
+After you add **"[harbor]"** to your pull request, the `harbor-deploy` workflow should be triggered to provision the site, and update it every time you commit a new change.
 
 The `concurrency` group keeps it to one Harbor run per pull request, so quick successive pushes queue up instead of racing to create the same site. See [One Run per Pull Request](/docs/provision#one-run-per-pull-request).
 
 ## [Start tearing down the site](#start-tearing-down-the-site) {#start-tearing-down-the-site}
 
-Once the quality assurance for the new changes got done, it’s time to merge the pull request, and of course, erase the site we made for the pull request. Let’s add a new workflow named “preview-teardown.yml” under the directory ‘.github/workflows/’ to tell Harbor make this process automated for us!
+Once the quality assurance for the new changes got done, it’s time to merge the pull request, and of course, erase the site we made for the pull request. Let’s add a new workflow named `harbor-cleanup.yml` under `.github/workflows/` to tell Harbor make this process automated for us!
 
 ```yaml
-name: preview-teardown
+name: harbor-cleanup
 on:
   pull_request:
     types: [closed, edited]
 jobs:
-  harbor-teardown:
+  harbor-cleanup:
     if: |
       github.event.pull_request.draft == false &&
       (
@@ -164,7 +164,7 @@ jobs:
         run: harbor teardown
 ```
 
-As you may have noticed, the workflow is almost the same as the preview-provision.yml workflow, but it only runs when we close or merge a pull request that contains the **"[harbor]"** in the title. Use the same `SUBDOMAIN_NAME` (and the same `FORGE_DOMAIN` setting, if any) so Harbor can find the site to tear down.
+As you may have noticed, the workflow is almost the same as the `harbor-deploy.yml` workflow, but it only runs when we close or merge a pull request that contains the **"[harbor]"** in the title. Use the same `SUBDOMAIN_NAME` (and the same `FORGE_DOMAIN` setting, if any) so Harbor can find the site to tear down.
 
 In summary, Harbor is your go-to tool for effortlessly previewing Laravel projects. This tutorial has provided a step-by-step guide on server setup, project configuration, and teardown. However, our exploration doesn't end here. We're committed to covering a variety of examples beyond Laravel projects.
 
