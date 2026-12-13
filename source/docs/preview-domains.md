@@ -20,7 +20,7 @@ Use your own domain when previews need to live under a domain you control, for e
 FORGE_DOMAIN: preview.example.com
 ```
 
-Harbor combines that domain with the preview label, such as `pr-42.preview.example.com`. Custom-domain sites do not get the random suffix used for on-forge.com names. Point DNS for that host, typically a wildcard record, at your Forge server. For HTTPS, set `FORGE_SSL_REQUIRED=true`. See the [FORGE_DOMAIN configuration](/docs/configuration#forge-domain), [FORGE_SSL_REQUIRED configuration](/docs/configuration#forge-ssl-required), and [Forge's domains documentation](https://laravel.com/forge/docs/sites/domains) for setup details.
+Harbor combines that domain with the preview label, such as `pr-42.preview.example.com`. Custom-domain sites do not get the stable suffix used for on-forge.com names. Point DNS for that host, typically a wildcard record, at your Forge server. For HTTPS, set `FORGE_SSL_REQUIRED=true`. See the [FORGE_DOMAIN configuration](/docs/configuration#forge-domain), [FORGE_SSL_REQUIRED configuration](/docs/configuration#forge-ssl-required), and [Forge's domains documentation](https://laravel.com/forge/docs/sites/domains) for setup details.
 
 ## Coming from v1?
 
