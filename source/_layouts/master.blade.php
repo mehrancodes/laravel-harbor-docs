@@ -94,7 +94,7 @@
         <footer class="bg-white text-center text-sm mt-12 py-4 text-gray-700" role="contentinfo">
             <ul class="flex flex-col md:flex-row justify-center">
                 <li class="md:mr-2">
-                    &copy; <a href="https://laravel-harbor.com" title="Laravel Harbor">Laravel Harbor</a> {{ date('Y') }}.
+                    &copy; <a href="https://laravel-harbor.com" title="Harbor">Harbor</a> {{ date('Y') }}.
                 </li>
 
                 <li>
