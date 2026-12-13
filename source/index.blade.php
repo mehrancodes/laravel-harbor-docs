@@ -392,7 +392,7 @@ jobs:
                             Do I need my own domain?
                         </h3>
                         <p class="text-gray-700">
-                            No. Harbor uses Forge's free on-forge.com domain by default; see <a href="/docs/preview-domains" class="text-teal-accent-700 underline">Preview domains guide</a> for details.
+                            No. Harbor uses Forge's free on-forge.com domain by default; see the <a href="/docs/preview-domains" class="text-teal-accent-700 underline">Preview domains guide</a> for details.
                         </p>
                     </div>
                     <div>
@@ -443,14 +443,6 @@ jobs:
                         </h3>
                         <p class="text-gray-700">
                             Yes. Install Harbor on your machine and run provision or teardown from the command line against your Forge server.
-                        </p>
-                    </div>
-                    <div>
-                        <h3 class="mb-4 mt-0 text-xl font-medium">
-                            Do I need my own domain?
-                        </h3>
-                        <p class="text-gray-700">
-                            No. See the <a href="/docs/preview-domains" class="text-teal-accent-700 underline">Preview domains guide</a> for details.
                         </p>
                     </div>
                     <div>

@@ -8,7 +8,7 @@ section: content
 
 ## Forge's free preview domains
 
-If `FORGE_DOMAIN` is unset, Harbor asks Forge to create each preview site on Forge's free `on-forge.com` domain. Harbor uses `SUBDOMAIN_NAME` as the label when it is set; otherwise it derives the label from the branch name. For example, `SUBDOMAIN_NAME: pr-42` produces a URL like `https://pr-42-a1b2c3.on-forge.com`.
+If `FORGE_DOMAIN` is unset, empty, or set to `on-forge.com` (case-insensitively), Harbor asks Forge to create each preview site on Forge's free `on-forge.com` domain. Harbor trims whitespace around the value. It uses `SUBDOMAIN_NAME` as the label when set; otherwise, it derives the label from the branch name. For example, `SUBDOMAIN_NAME: pr-42` produces a URL like `https://pr-42-1a2b3c.on-forge.com`.
 
 The suffix is always added to the on-forge site name. Forge names are shared globally, so Harbor appends a stable six-character hash to the lowercased label. The hash is based on the Forge server, repository, and label, which keeps the URL stable when the same preview is provisioned again. The example hash above is illustrative.
 
@@ -20,7 +20,7 @@ Use your own domain when previews need to live under a domain you control, for e
 FORGE_DOMAIN: preview.example.com
 ```
 
-Harbor combines that domain with the preview label, such as `pr-42.preview.example.com`. Configure the domain and DNS with Forge for your server. Harbor's configuration guidance specifically notes that when you enable SSL for preview subdomains, you need a wildcard DNS record pointing to your Forge server. See [Laravel Forge documentation](https://laravel.com/forge/docs) for Forge's domain and DNS setup details. Harbor's custom-domain mode sends the resulting full domain to Forge when creating the site.
+Harbor combines that domain with the preview label, such as `pr-42.preview.example.com`. Custom-domain sites do not get the random suffix used for on-forge.com names. Point DNS for that host, typically a wildcard record, at your Forge server. For HTTPS, set `FORGE_SSL_REQUIRED=true`. See the [FORGE_DOMAIN configuration](/docs/configuration#forge-domain), [FORGE_SSL_REQUIRED configuration](/docs/configuration#forge-ssl-required), and [Forge's domains documentation](https://laravel.com/forge/docs/sites/domains) for setup details.
 
 ## Coming from v1?
 

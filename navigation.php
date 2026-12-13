@@ -18,7 +18,7 @@ return [
     ],
     'Guides' => [
         'children' => [
-            'Preview domains' => 'docs/preview-domains',
+            'Preview Domains' => 'docs/preview-domains',
         ]
     ],
     'Upgrade Guide' => [
