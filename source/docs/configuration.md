@@ -196,7 +196,7 @@ The pull request number (GitHub) or merge request **iid** (GitLab) Harbor should
 GIT_ISSUE_NUMBER: ${{ github.event.number }}
 ```
 
-###### [FORGE_DEPLOY_KEY_PUBLIC](#forge-deploy-key-public) / [FORGE_DEPLOY_KEY_PRIVATE](#forge-deploy-key-private) {#forge-deploy-key-public}
+###### [FORGE_DEPLOY_KEY_PUBLIC](#forge-deploy-key-public) / [FORGE_DEPLOY_KEY_PRIVATE](#forge-deploy-key-public) {#forge-deploy-key-public}
 Optional bring-your-own deploy keypair. Both must be set together. Useful when Harbor cannot reach your Git API.
 
 ```yaml

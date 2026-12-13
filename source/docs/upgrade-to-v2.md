@@ -11,6 +11,8 @@ Harbor v2 replaces the legacy `laravel/forge-sdk` with a custom [Saloon](https:/
 
 If you are upgrading from Harbor v1, you **must** add `FORGE_ORGANIZATION` to every workflow that runs `harbor provision` or `harbor teardown`. You should also verify your Forge API token has the scopes Harbor needs.
 
+If you previously used a custom preview domain in v1, see the [Preview domains guide](/docs/preview-domains) for how to keep using it or switch to Forge's free domain.
+
 ---
 
 ### [What Changed](#what-changed) {#what-changed}
@@ -42,7 +44,6 @@ These are not configuration keys, but they matter when you upgrade:
 
 | Area | v1 behavior | v2 behavior |
 |---|---|---|
-| **Existing sites** | Harbor could install a git repository on an existing site | Automatic repository installation for existing sites is not available on the new Forge API yet; Harbor logs a warning and continues |
 | **Deploy keys** | Harbor could create a Forge deploy key and add it to GitHub | Set `FORGE_DEPLOY_KEY=true` (replaces deprecated `FORGE_GITHUB_DEPLOY_KEY`). Harbor generates a keypair, registers it on GitHub/GitLab when `GIT_TOKEN` is set, and passes it to Forge on site create. See [Git Providers](/docs/features/git-providers#deploy-keys) |
 | **Queue workers** | Created via Forge site worker API | Created as server daemons with `queue:work` / `queue:listen` commands |
 

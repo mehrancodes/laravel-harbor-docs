@@ -392,7 +392,7 @@ jobs:
                             Do I need my own domain?
                         </h3>
                         <p class="text-gray-700">
-                            No. Harbor uses Forge's free on-forge.com domain by default - no custom domain or wildcard DNS required. Site names look like <span class="font-medium">pr-42-1a2b3c.on-forge.com</span>. Set <code>FORGE_DOMAIN</code> only if you want a hostname on a domain you already point at the server.
+                            No. Harbor uses Forge's free on-forge.com domain by default; see the <a href="/docs/preview-domains" class="text-teal-accent-700 underline">Preview domains guide</a> for details.
                         </p>
                     </div>
                     <div>

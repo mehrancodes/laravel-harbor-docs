@@ -16,6 +16,11 @@ return [
             'Use Harbor With Laravel' => 'docs/harbor-with-laravel'
         ]
     ],
+    'Guides' => [
+        'children' => [
+            'Preview Domains' => 'docs/preview-domains',
+        ]
+    ],
     'Upgrade Guide' => [
         'children' => [
             'Upgrading to v2' => 'docs/upgrade-to-v2',
