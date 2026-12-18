@@ -393,7 +393,7 @@ On a **new** site, Harbor waits for Forge to finish creating the database user (
 
 A missing file, failed download (for example HTTP 404), missing credentials, a user that is not ready in time, or a failed import logs a warning and **continues** provisioning. Forge stops a site command after 5 minutes, so a slow download plus a large import may not finish.
 
-Harbor strips the query string and fragment from `https://` URLs in **its own** log output, so a pre-signed URL's signature is not printed in CI logs. Forge still stores the full site command text in [command history](https://laravel.com/forge/docs/sites/commands#command-history) - a signed URL appears there, just like the database password already does. Put a signed URL in a GitHub Actions secret. Harbor hides the signature in its own log, but GitHub prints the step's environment in the step header and masks only values that come from secrets.
+Harbor strips the query string and fragment from `https://` URLs in **its own** log output, so a pre-signed URL's signature is not printed in CI logs. Forge still stores the full site command text in [command history](https://laravel.com/forge/docs/sites/commands#command-history) - a signed URL appears there, just like the database password already does. Put a signed URL in a GitHub Actions secret, because GitHub prints the step's environment in the step header and masks only values that come from secrets.
 
 Requires the `site:manage-commands` token scope. Full walkthrough: [Database Import and Seeding](/docs/features/database-import-and-seeding).
 
