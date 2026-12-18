@@ -106,6 +106,13 @@ FORGE_DB_CREATION_REQUIRED: true
 FORGE_DEPLOY_SCRIPT: "cd $FORGE_SITE_PATH; git pull origin $FORGE_SITE_BRANCH; composer install;"
 ```
 
+To load a SQL dump already on the server before the first deploy, or to run `php artisan db:seed --force` once after that deploy, add [FORGE_DB_IMPORT_SQL](/docs/configuration#forge-db-import-sql) and/or [FORGE_DB_SEED](/docs/configuration#forge-db-seed). See [Database Import and Seeding](/docs/features/database-import-and-seeding):
+
+```yaml
+FORGE_DB_IMPORT_SQL: /home/forge/dumps/preview.sql
+FORGE_DB_SEED: true
+```
+
 On-forge sites already serve HTTPS through Cloudflare, so you do not need [FORGE_SSL_REQUIRED](/docs/configuration#forge-ssl-required) there - Harbor skips Let's Encrypt and still sets `APP_URL` to the suffixed https URL. Set `FORGE_SSL_REQUIRED: true` only for a **custom domain**, and only after you have [wildcard DNS](https://en.wikipedia.org/wiki/Wildcard_DNS_record) pointing at your Forge server.
 
 Last but not least, you might want to tell Harbor to send you the site's link and database info in your pull request when it's done.
