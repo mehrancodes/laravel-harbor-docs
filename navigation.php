@@ -32,6 +32,7 @@ return [
             'Announcement Comments (GitHub / GitLab)' => 'docs/features/announcement-comments',
             'Inertia SSR Support' => 'docs/features/enable-inertia-ssr',
             'Git Providers (GitHub / GitLab / Custom)' => 'docs/features/git-providers',
+            'Import a Database Dump from a URL' => 'docs/features/database-import-from-url',
         ]
     ]
 ];
