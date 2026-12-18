@@ -367,21 +367,33 @@ FORGE_DB_NAME: custom_db_name
 ```
 
 ###### [FORGE_DB_IMPORT_SQL](#forge-db-import-sql) {#forge-db-import-sql}
-Path to a SQL dump file **already on the Forge server**. Harbor imports it into the site's database **before** the first [deployment](https://laravel.com/forge/docs/sites/deployments) of a new site. Harbor's default is unset (`null`) - no import.
+A SQL dump Harbor imports into the preview database **before** the first [deployment](https://laravel.com/forge/docs/sites/deployments) of a new site. Harbor's default is unset (`null`) - no import.
 
-Harbor does not upload the dump. Use an absolute path (for example `/home/forge/dumps/preview.sql`). Forge [site commands](https://laravel.com/forge/docs/sites/commands) run from the site's root directory, and on a new site that directory does not yet contain your repository.
+Set this to either:
 
-Supported extensions:
+- An **absolute path** to a dump already on the Forge server (for example `/home/forge/dumps/preview.sql`)
+- An **`https://` URL** (case-insensitive) that the **Forge server** downloads (for example an S3 or other pre-signed URL)
 
-- `.sql` - piped with `cat`
-- `.gz` - decompressed with `gunzip`
-- `.zip` - extracted to stdout with `unzip -p`
+`http://` values are **not** treated as URLs. Harbor reads them as a path on the server, the same as `/home/forge/dumps/preview.sql`.
 
-Harbor picks the client from the server's database type: `mysql`, `mariadb`, or `psql` (Postgres). The dump is imported into the database named by [FORGE_DB_NAME](#forge-db-name), or the formatted branch name if that is unset.
+Harbor does not copy the dump from your GitHub Actions runner. The Forge [site command](https://laravel.com/forge/docs/sites/commands) runs as the site user (usually `forge`, or the isolated user when you enable [user isolation](https://laravel.com/forge/docs/sites/user-isolation)).
+
+For a server path, use an absolute path. On a new site the site root does not yet contain your repository. Harbor reads `.gz` with `gunzip <`, `.zip` with `unzip -p`, and anything else with `cat`.
+
+When the value starts with `https://`, Harbor runs **one** site command that:
+
+1. Downloads the dump with `curl -fsSL --retry 3` into a temporary directory (`mktemp -d`)
+2. Chooses the format from the **URL path's** file extension (query string and fragment are ignored for this): `.gz` (`gunzip <`), `.zip` (`unzip -p`), and any other extension or no extension as plain SQL (`cat`)
+3. Imports into [MySQL, MariaDB, or PostgreSQL](https://laravel.com/forge/docs/resources/databases) using the same database client as a server path
+4. Removes the temporary directory (an `EXIT` trap runs even if a step fails)
+
+Harbor imports into the database named by [FORGE_DB_NAME](#forge-db-name), or the formatted branch name if that is unset.
 
 On a **new** site, Harbor waits for Forge to finish creating the database user (about 60 seconds of retries in one site command) before importing. On an **existing** site, Harbor reads `DB_USERNAME`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT` from the site `.env` - only when you also set [FORGE_DB_IMPORT_ON_DEPLOYMENT](#forge-db-import-on-deployment).
 
-A missing file, missing credentials, a user that is not ready in time, or a failed import logs a warning and **continues** provisioning. Forge stops a site command after 5 minutes, so very large dumps may not finish.
+A missing file, failed download (for example HTTP 404), missing credentials, a user that is not ready in time, or a failed import logs a warning and **continues** provisioning. Forge stops a site command after 5 minutes, so a slow download plus a large import may not finish.
+
+Harbor strips the query string and fragment from `https://` URLs in **its own** log output, so a pre-signed URL's signature is not printed in CI logs. Forge still stores the full site command text in [command history](https://laravel.com/forge/docs/sites/commands#command-history) - a signed URL appears there, just like the database password already does. Store a signed URL as a GitHub Actions secret.
 
 Requires the `site:manage-commands` token scope. Full walkthrough: [Database Import and Seeding](/docs/features/database-import-and-seeding).
 
@@ -390,13 +402,17 @@ FORGE_DB_CREATION_REQUIRED: true
 FORGE_DB_IMPORT_SQL: /home/forge/dumps/preview.sql
 ```
 
+```yaml
+FORGE_DB_IMPORT_SQL: ${{ secrets.PREVIEW_DUMP_URL }}
+```
+
 ###### [FORGE_DB_IMPORT_ON_DEPLOYMENT](#forge-db-import-on-deployment) {#forge-db-import-on-deployment}
 When `true`, Harbor imports [FORGE_DB_IMPORT_SQL](#forge-db-import-sql) on every provision run, not only when the site is first created. Harbor's default is `false`.
 
-On an existing site, credentials come from the site `.env` (`site:manage-environment`). Without this flag, a later `harbor provision` on the same preview does not re-import.
+Use this when the dump URL (or the file on the server) should refresh an existing preview. On an existing site, Harbor reads `DB_USERNAME`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT` from the site [`.env`](https://laravel.com/forge/docs/sites/environment-variables) (`site:manage-environment`). Without this flag, a later `harbor provision` on the same preview does not re-import.
 
 ```yaml
-FORGE_DB_IMPORT_SQL: /home/forge/dumps/preview.sql
+FORGE_DB_IMPORT_SQL: ${{ secrets.PREVIEW_DUMP_URL }}
 FORGE_DB_IMPORT_ON_DEPLOYMENT: true
 ```
 

@@ -1,6 +1,6 @@
 ---
 title: Database Import and Seeding
-description: Import a SQL dump and run Laravel seeders when Harbor provisions a preview site on Laravel Forge.
+description: Import a SQL dump from a server path or https URL, and run Laravel seeders, when Harbor provisions a preview site on Laravel Forge.
 extends: _layouts.documentation
 section: content
 ---
@@ -11,7 +11,12 @@ section: content
 
 Harbor can load a SQL dump into the preview database and run Laravel seeders during `harbor provision`. Both steps are optional. With neither set, provisioning is unchanged.
 
-The dump must already exist on the Forge server - Harbor does not upload it. Import and seed run as Forge [site commands](https://laravel.com/forge/docs/sites/commands) (not recipes): they execute as the site user from the site's root directory, and Forge stops a command after 5 minutes.
+[FORGE_DB_IMPORT_SQL](/docs/configuration#forge-db-import-sql) accepts either:
+
+- An **absolute path** to a dump already on the Forge server
+- An **`https://` URL** (for example an S3 or other pre-signed link) that the **Forge server** downloads
+
+Harbor does not copy a dump from your GitHub Actions runner. Import and seed run as Forge [site commands](https://laravel.com/forge/docs/sites/commands) (not recipes): they execute as the site user from the site's root directory, and Forge stops a command after 5 minutes.
 
 See the [configuration reference](/docs/configuration#forge-db-import-sql) for every related environment key.
 
@@ -27,13 +32,13 @@ On a new site, Harbor runs these database steps in this order:
 4. **Deploy** the site (your [deploy script](https://laravel.com/forge/docs/sites/deployments#deploy-script), including `composer install` and migrations)
 5. **Seed**, if `FORGE_DB_SEED` is set
 
-Import happens **before** the first deploy, so the dump file cannot come from the repository on that first run. Seed happens **after** the first deploy has finished, so Artisan and Composer dependencies are already on disk.
+Import happens **before** the first deploy. A server-path dump must already be on the server; it cannot come from the repository on that first run. An `https://` dump is downloaded during the import command. Seed happens **after** the first deploy has finished, so Artisan and Composer dependencies are already on disk.
 
 On a later `harbor provision` for the same preview, Harbor does not import again unless you set `FORGE_DB_IMPORT_ON_DEPLOYMENT=true`, and it never seeds again.
 
 ---
 
-### [Import a SQL dump](#import-a-sql-dump) {#import-a-sql-dump}
+### [Import from a server path](#import-from-a-server-path) {#import-from-a-server-path}
 
 Set `FORGE_DB_IMPORT_SQL` to an absolute path on the server:
 
@@ -44,21 +49,70 @@ FORGE_DB_IMPORT_SQL: /home/forge/dumps/preview.sql
 
 **Harbor default:** unset (`null`). No import.
 
-#### [File formats](#file-formats) {#file-formats}
+Use an absolute path. Forge [site commands](https://laravel.com/forge/docs/sites/commands) run from the site's root directory, and on a new site that directory does not yet contain your repository. The site user (usually `forge`, or the isolated user when you enable [user isolation](https://laravel.com/forge/docs/sites/user-isolation)) must be able to read the file.
 
-Harbor chooses how to read the file from its extension:
+Harbor chooses how to read a server-path dump from its file extension:
 
 | Extension | Command |
 |---|---|
-| `.sql` (and any other extension) | `cat` |
-| `.gz` | `gunzip` |
+| `.gz` | `gunzip <` |
 | `.zip` | `unzip -p` |
+| `.sql` (and any other extension) | `cat` |
 
 The contents are piped into the database client with `pipefail`, so a missing or corrupt file fails the import instead of looking successful.
 
-#### [MySQL, MariaDB, and Postgres](#database-types) {#database-types}
+---
 
-Harbor reads the Forge server's database type and uses:
+### [Import from an https URL](#import-from-an-https-url) {#import-from-an-https-url}
+
+Set `FORGE_DB_IMPORT_SQL` to an `https://` URL. Store a signed URL as a GitHub Actions secret:
+
+```yaml
+FORGE_DB_CREATION_REQUIRED: true
+FORGE_DB_IMPORT_SQL: ${{ secrets.PREVIEW_DUMP_URL }}
+```
+
+A literal URL also works:
+
+```yaml
+FORGE_DB_IMPORT_SQL: https://example-bucket.s3.amazonaws.com/dumps/preview.sql.gz
+```
+
+Harbor treats the value as a URL only when it starts with `https://` (compared case-insensitively, so `HTTPS://` counts). `http://` is **not** a download. Harbor reads it as a server path, the same as `/home/forge/dumps/preview.sql`.
+
+When the value starts with `https://`, Harbor sends **one** Forge [site command](https://laravel.com/forge/docs/sites/commands) that:
+
+1. Creates a temporary directory on the server (`mktemp -d`)
+2. Downloads the dump with `curl -fsSL --retry 3` into that directory
+3. Reads the dump according to the **URL path's** file extension (see below)
+4. Pipes it into the database client
+5. Removes the temporary directory through an `EXIT` trap, even if a step fails
+
+`curl -f` treats an HTTP error (for example 404) as a failed download. A failed download counts as a failed import: Harbor logs a warning (including curl's error, such as exit code 22) and **continues** provisioning.
+
+Harbor chooses the format from the **URL path** only (the last file extension on the path). The query string and fragment are not used for this, so put `.gz` or `.zip` on the path even when the object is behind a signed query.
+
+| URL path extension | How Harbor reads it |
+|---|---|
+| `.gz` | `gunzip <` |
+| `.zip` | `unzip -p` |
+| Any other extension, or no extension | Plain SQL (`cat`) |
+
+Harbor matches those compressed extensions in lowercase (`gz`, `zip`). A path that ends in `.GZ` or `.ZIP` is imported as plain SQL. Harbor does not inspect `Content-Type` or `Content-Disposition`. A URL whose path has no extension (for example `https://example.com/latest-dump?signature=abc`) is imported as plain SQL even if the object is compressed.
+
+Harbor logs `Importing database from <url>` with the query string and fragment stripped, so a pre-signed URL's signature is not printed in CI logs. A server path is logged unchanged.
+
+Forge still stores the **full** command text - including the signed URL and the database password - in the site's [command history](https://laravel.com/forge/docs/sites/commands#command-history). Treat that history the same way you already treat stored database credentials.
+
+The command uses `curl`, `mktemp`, and (for compressed dumps) `gunzip` or `unzip`. Harbor assumes those exist on the server. Forge does not list them as required packages. The site user must be able to reach the URL over outbound HTTPS.
+
+Harbor does not fetch the dump from the CI runner or from a GitHub Actions artifact.
+
+---
+
+### [MySQL, MariaDB, and Postgres](#database-types) {#database-types}
+
+Harbor reads the Forge server's database type and uses the same clients for a server path and an `https://` URL:
 
 - **MySQL** - `mysql`
 - **MariaDB** - `mariadb`
@@ -68,18 +122,20 @@ Forge supports [MySQL, MariaDB, and PostgreSQL](https://laravel.com/forge/docs/r
 
 On a new site, Harbor waits until the new database user can connect (about 20 attempts, 3 seconds apart, in one site command) before importing. If the user is not ready in time, Harbor logs a warning and continues without importing.
 
-#### [Existing sites](#existing-sites) {#existing-sites}
+---
 
-By default, import runs only when Harbor **creates** the site. To import again on later provision runs (for example after you refresh the dump on the server), set:
+### [Re-import on later deploys](#re-import-on-later-deploys) {#re-import-on-later-deploys}
+
+By default, import runs only when Harbor **creates** the site. To import again on later provision runs (for example after you refresh the dump on the server or rotate a signed URL), set [FORGE_DB_IMPORT_ON_DEPLOYMENT](/docs/configuration#forge-db-import-on-deployment):
 
 ```yaml
-FORGE_DB_IMPORT_SQL: /home/forge/dumps/preview.sql
+FORGE_DB_IMPORT_SQL: ${{ secrets.PREVIEW_DUMP_URL }}
 FORGE_DB_IMPORT_ON_DEPLOYMENT: true
 ```
 
 **Harbor default:** `false`.
 
-On an existing site, Harbor reads `DB_USERNAME`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT` from the site `.env`. Missing credentials, a missing file, or a failed import logs a warning and **does not fail** provisioning.
+On an existing site, Harbor reads `DB_USERNAME`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT` from the site `.env`. Missing credentials, a missing file, a failed download, or a failed import logs a warning and **does not fail** provisioning.
 
 ---
 
@@ -113,7 +169,7 @@ You can import a dump and then seed in the same provision:
 
 ```yaml
 FORGE_DB_CREATION_REQUIRED: true
-FORGE_DB_IMPORT_SQL: /home/forge/dumps/preview.sql
+FORGE_DB_IMPORT_SQL: ${{ secrets.PREVIEW_DUMP_URL }}
 FORGE_DB_SEED: true
 FORGE_DEPLOY_SCRIPT: ${{ vars.LARAVEL_DEPLOY_SCRIPT }}
 ```
@@ -142,7 +198,9 @@ See the full [scope table](/docs/configuration#forge-organization).
 
 ### [Limitations](#limitations) {#limitations}
 
-- **Dump location** - The file must already be on the server. Put it somewhere the site user can read, typically under `/home/forge/`.
-- **5-minute command limit** - Forge [site commands](https://laravel.com/forge/docs/sites/commands) cannot exceed 5 minutes. Very large dumps may be stopped mid-import; Harbor logs a warning and continues.
+- **HTTPS only for downloads** - `http://` is a server path, not a download.
+- **The server downloads** - Harbor does not fetch the dump from the CI runner or from a GitHub Actions artifact.
+- **5-minute command limit** - Forge [site commands](https://laravel.com/forge/docs/sites/commands) cannot exceed 5 minutes. Download plus import, or a large server-path dump, must finish inside that window.
+- **Tools on the server** - URL import uses `curl` and `mktemp`, plus `gunzip` or `unzip` for compressed dumps. Harbor assumes those exist on the server.
 - **First deploy still needed** - Import does not replace your deploy script. You still need `composer install` (and usually migrations) on the first deploy.
-- **Failures are warnings** - A missing dump, a failed import, a timed-out database user, a failed first deploy (when seeding), or a failed seed does not fail `harbor provision`.
+- **Failures are warnings** - A missing dump, a failed download, a failed import, a timed-out database user, a failed first deploy (when seeding), or a failed seed does not fail `harbor provision`.

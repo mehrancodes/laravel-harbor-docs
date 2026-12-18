@@ -106,10 +106,10 @@ FORGE_DB_CREATION_REQUIRED: true
 FORGE_DEPLOY_SCRIPT: "cd $FORGE_SITE_PATH; git pull origin $FORGE_SITE_BRANCH; composer install;"
 ```
 
-To load a SQL dump already on the server before the first deploy, or to run `php artisan db:seed --force` once after that deploy, add [FORGE_DB_IMPORT_SQL](/docs/configuration#forge-db-import-sql) and/or [FORGE_DB_SEED](/docs/configuration#forge-db-seed). See [Database Import and Seeding](/docs/features/database-import-and-seeding):
+To load a SQL dump before the first deploy, set [FORGE_DB_IMPORT_SQL](/docs/configuration#forge-db-import-sql) to a file already on the server, or to an `https://` URL the Forge server downloads (S3 and other pre-signed URLs). To run `php artisan db:seed --force` once after that deploy, set [FORGE_DB_SEED](/docs/configuration#forge-db-seed). See [Database Import and Seeding](/docs/features/database-import-and-seeding):
 
 ```yaml
-FORGE_DB_IMPORT_SQL: /home/forge/dumps/preview.sql
+FORGE_DB_IMPORT_SQL: ${{ secrets.PREVIEW_DUMP_URL }}
 FORGE_DB_SEED: true
 ```
 
