@@ -65,14 +65,14 @@ The contents are piped into the database client with `pipefail`, so a missing or
 
 ### [Import from an https URL](#import-from-an-https-url) {#import-from-an-https-url}
 
-Set `FORGE_DB_IMPORT_SQL` to an `https://` URL. Store a signed URL as a GitHub Actions secret:
+Set `FORGE_DB_IMPORT_SQL` to an `https://` URL. Put a signed URL in a GitHub Actions secret. Harbor hides the signature in its own log, but GitHub prints the step's environment in the step header and masks only values that come from secrets.
 
 ```yaml
 FORGE_DB_CREATION_REQUIRED: true
 FORGE_DB_IMPORT_SQL: ${{ secrets.PREVIEW_DUMP_URL }}
 ```
 
-A literal URL also works:
+A literal URL works for a dump that is public and unsigned:
 
 ```yaml
 FORGE_DB_IMPORT_SQL: https://example-bucket.s3.amazonaws.com/dumps/preview.sql.gz
@@ -137,6 +137,8 @@ FORGE_DB_IMPORT_ON_DEPLOYMENT: true
 
 On an existing site, Harbor reads `DB_USERNAME`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT` from the site `.env`. Missing credentials, a missing file, a failed download, or a failed import logs a warning and **does not fail** provisioning.
 
+The dump is loaded into the existing database, so it must drop its tables before it creates them. `mysqldump` does this by default. For Postgres, create the dump with `pg_dump --clean --if-exists`: without it, the first `CREATE TABLE` stops the import and nothing is refreshed.
+
 ---
 
 ### [Seed after the first deploy](#seed-after-the-first-deploy) {#seed-after-the-first-deploy}
@@ -149,10 +151,10 @@ Set `FORGE_DB_SEED` to run `php artisan db:seed --force` once, on a new site onl
 FORGE_DB_SEED: true
 ```
 
-Boolean-like values (`true` / `false` / `1` / `0` / `yes` / `no` / `on` / `off`, case-insensitive) run or skip the default seeder. A seeder class name runs that class:
+Boolean-like values (`true` / `false` / `1` / `0` / `yes` / `no` / `on` / `off`, case-insensitive) run or skip the default seeder. A seeder class name from `database/seeders` runs that class:
 
 ```yaml
-FORGE_DB_SEED: 'Database\Seeders\DemoSeeder'
+FORGE_DB_SEED: DemoSeeder
 ```
 
 Harbor maps the site's [PHP version](https://laravel.com/forge/docs/servers/php) to the CLI binary (`php85` or `PHP 8.5` becomes `php8.5 artisan db:seed --force`).
@@ -176,7 +178,7 @@ FORGE_DEPLOY_SCRIPT: ${{ vars.LARAVEL_DEPLOY_SCRIPT }}
 
 Because the import runs **before** deploy, the dump must already contain the schema your migrations expect. If the dump also contains the data you need, omit `FORGE_DB_SEED` and remove any `php artisan db:seed` from the deploy script so you do not seed twice.
 
-Seeding from the deploy script still works. When you use `FORGE_DB_IMPORT_SQL`, prefer `FORGE_DB_SEED` instead of seeding in the deploy script, so Harbor can skip the seed if the import or deploy did not finish cleanly.
+Seeding from the deploy script still works if you don't import a dump. If you use `FORGE_DB_IMPORT_SQL`, remove `php artisan db:seed` from the deploy script: it runs on every deploy and writes seed data on top of the imported database. Use `FORGE_DB_SEED` to seed once, after the first deploy.
 
 If your seeders use factories, Faker must be installed on the server - do not pass `--no-dev` to `composer install` in the deploy script.
 

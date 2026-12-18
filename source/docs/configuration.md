@@ -393,7 +393,7 @@ On a **new** site, Harbor waits for Forge to finish creating the database user (
 
 A missing file, failed download (for example HTTP 404), missing credentials, a user that is not ready in time, or a failed import logs a warning and **continues** provisioning. Forge stops a site command after 5 minutes, so a slow download plus a large import may not finish.
 
-Harbor strips the query string and fragment from `https://` URLs in **its own** log output, so a pre-signed URL's signature is not printed in CI logs. Forge still stores the full site command text in [command history](https://laravel.com/forge/docs/sites/commands#command-history) - a signed URL appears there, just like the database password already does. Store a signed URL as a GitHub Actions secret.
+Harbor strips the query string and fragment from `https://` URLs in **its own** log output, so a pre-signed URL's signature is not printed in CI logs. Forge still stores the full site command text in [command history](https://laravel.com/forge/docs/sites/commands#command-history) - a signed URL appears there, just like the database password already does. Put a signed URL in a GitHub Actions secret. Harbor hides the signature in its own log, but GitHub prints the step's environment in the step header and masks only values that come from secrets.
 
 Requires the `site:manage-commands` token scope. Full walkthrough: [Database Import and Seeding](/docs/features/database-import-and-seeding).
 
@@ -411,6 +411,8 @@ When `true`, Harbor imports [FORGE_DB_IMPORT_SQL](#forge-db-import-sql) on every
 
 Use this when the dump URL (or the file on the server) should refresh an existing preview. On an existing site, Harbor reads `DB_USERNAME`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT` from the site [`.env`](https://laravel.com/forge/docs/sites/environment-variables) (`site:manage-environment`). Without this flag, a later `harbor provision` on the same preview does not re-import.
 
+The dump is loaded into the existing database, so it must drop its tables before it creates them. `mysqldump` does this by default. For Postgres, create the dump with `pg_dump --clean --if-exists`: without it, the first `CREATE TABLE` stops the import and nothing is refreshed.
+
 ```yaml
 FORGE_DB_IMPORT_SQL: ${{ secrets.PREVIEW_DUMP_URL }}
 FORGE_DB_IMPORT_ON_DEPLOYMENT: true
@@ -422,7 +424,7 @@ Run `php artisan db:seed --force` **once** on a new site, after the first deploy
 Accepted values:
 
 - Boolean-like `true` / `false` / `1` / `0` / `yes` / `no` / `on` / `off` (case-insensitive) - `true` runs the default seeder
-- A seeder class name, for example `Database\Seeders\DemoSeeder` - runs `--class=<SeederClass>`
+- A seeder class name in `database/seeders`, for example `DemoSeeder` - runs `--class=<SeederClass>`
 
 Harbor uses the site's [PHP version](https://laravel.com/forge/docs/servers/php) binary (`PHP 8.5` or `php85` becomes `php8.5`). The command is a Forge [site command](https://laravel.com/forge/docs/sites/commands) from the site's root directory, so it runs after Composer and migrations in your [deploy script](https://laravel.com/forge/docs/sites/deployments#deploy-script) have already completed.
 
@@ -435,7 +437,7 @@ FORGE_DB_SEED: true
 ```
 
 ```yaml
-FORGE_DB_SEED: 'Database\Seeders\DemoSeeder'
+FORGE_DB_SEED: DemoSeeder
 ```
 
 ###### [FORGE_SSL_REQUIRED](#forge-ssl-required) {#forge-ssl-required}
