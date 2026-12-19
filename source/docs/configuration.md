@@ -53,10 +53,10 @@ Harbor only calls Forge endpoints that map to the scopes below. You do **not** n
 | `site:delete` | Teardown - remove preview sites |
 | `site:meta` | Aliases - add extra domains after site creation |
 | `site:manage-project` | Provision - repository, branch, and deploy key on new sites |
-| `site:manage-environment` | Optional env keys - read/update `.env` |
+| `site:manage-environment` | Optional env keys - read/update `.env`; SQL re-import on an existing site |
 | `site:manage-deploys` | Deploy script, deploy site, quick deploy |
 | `site:manage-nginx` | Custom Nginx config / template variables |
-| `site:manage-commands` | `FORGE_COMMAND` and similar site commands |
+| `site:manage-commands` | `FORGE_DB_IMPORT_SQL`, `FORGE_DB_SEED`, `FORGE_COMMAND` |
 | `site:manage-ssl` | `FORGE_SSL_REQUIRED` - Let's Encrypt certificates |
 | `site:manage-notifications` | `FORGE_WEBHOOK_URL` - deployment webhooks |
 | `server:create-databases` | `FORGE_DB_CREATION_REQUIRED` |
@@ -353,6 +353,8 @@ FORGE_AUTO_SOURCE_REQUIRED: true
 ###### [FORGE_DB_CREATION_REQUIRED](#forge-db-creation-required) {#forge-db-creation-required}
 Indicate if Harbor should [create a database](https://laravel.com/forge/docs/resources/databases) on the Forge server during provisioning. By default, it's set to false.
 
+Use this with [FORGE_DB_IMPORT_SQL](#forge-db-import-sql) or [FORGE_DB_SEED](#forge-db-seed) so the preview has its own database. See [Database Import and Seeding](/docs/features/database-import-and-seeding).
+
 ```yaml
 FORGE_DB_CREATION_REQUIRED: true
 ```
@@ -362,6 +364,80 @@ If present, replaces the username/database name created automatically by formatt
 
 ```yaml
 FORGE_DB_NAME: custom_db_name
+```
+
+###### [FORGE_DB_IMPORT_SQL](#forge-db-import-sql) {#forge-db-import-sql}
+A SQL dump Harbor imports into the preview database **before** the first [deployment](https://laravel.com/forge/docs/sites/deployments) of a new site. Harbor's default is unset (`null`) - no import.
+
+Set this to either:
+
+- An **absolute path** to a dump already on the Forge server (for example `/home/forge/dumps/preview.sql`)
+- An **`https://` URL** (case-insensitive) that the **Forge server** downloads (for example an S3 or other pre-signed URL)
+
+`http://` values are **not** treated as URLs. Harbor reads them as a path on the server, the same as `/home/forge/dumps/preview.sql`.
+
+Harbor does not copy the dump from your GitHub Actions runner. The Forge [site command](https://laravel.com/forge/docs/sites/commands) runs as the site user (usually `forge`, or the isolated user when you enable [user isolation](https://laravel.com/forge/docs/sites/user-isolation)).
+
+For a server path, use an absolute path. On a new site the site root does not yet contain your repository. Harbor reads `.gz` with `gunzip <`, `.zip` with `unzip -p`, and anything else with `cat`.
+
+When the value starts with `https://`, Harbor runs **one** site command that:
+
+1. Downloads the dump with `curl -fsSL --retry 3` into a temporary directory (`mktemp -d`)
+2. Chooses the format from the **URL path's** file extension (query string and fragment are ignored for this): `.gz` (`gunzip <`), `.zip` (`unzip -p`), and any other extension or no extension as plain SQL (`cat`)
+3. Imports into [MySQL, MariaDB, or PostgreSQL](https://laravel.com/forge/docs/resources/databases) using the same database client as a server path
+4. Removes the temporary directory (an `EXIT` trap runs even if a step fails)
+
+Harbor imports into the database named by [FORGE_DB_NAME](#forge-db-name), or the formatted branch name if that is unset.
+
+On a **new** site, Harbor waits for Forge to finish creating the database user (about 60 seconds of retries in one site command) before importing. On an **existing** site, Harbor reads `DB_USERNAME`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT` from the site `.env` - only when you also set [FORGE_DB_IMPORT_ON_DEPLOYMENT](#forge-db-import-on-deployment).
+
+A missing file, failed download (for example HTTP 404), missing credentials, a user that is not ready in time, or a failed import logs a warning and **continues** provisioning. Forge stops a site command after 5 minutes, so a slow download plus a large import may not finish.
+
+Harbor strips the query string and fragment from `https://` URLs in **its own** log output, so a pre-signed URL's signature is not printed in CI logs. Forge still stores the full site command text in [command history](https://laravel.com/forge/docs/sites/commands#command-history) - a signed URL appears there, just like the database password already does. Put a signed URL in a GitHub Actions secret, because GitHub prints the step's environment in the step header and masks only values that come from secrets.
+
+Requires the `site:manage-commands` token scope. Full walkthrough: [Database Import and Seeding](/docs/features/database-import-and-seeding).
+
+```yaml
+FORGE_DB_CREATION_REQUIRED: true
+FORGE_DB_IMPORT_SQL: /home/forge/dumps/preview.sql
+```
+
+```yaml
+FORGE_DB_IMPORT_SQL: ${{ secrets.PREVIEW_DUMP_URL }}
+```
+
+###### [FORGE_DB_IMPORT_ON_DEPLOYMENT](#forge-db-import-on-deployment) {#forge-db-import-on-deployment}
+When `true`, Harbor imports [FORGE_DB_IMPORT_SQL](#forge-db-import-sql) on every provision run, not only when the site is first created. Harbor's default is `false`.
+
+Use this when the dump URL (or the file on the server) should refresh an existing preview. On an existing site, Harbor reads `DB_USERNAME`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT` from the site [`.env`](https://laravel.com/forge/docs/sites/environment-variables) (`site:manage-environment`). Without this flag, a later `harbor provision` on the same preview does not re-import.
+
+The dump is loaded into the existing database, so it must drop its tables before it creates them. `mysqldump` does this by default. For Postgres, create the dump with `pg_dump --clean --if-exists`: without it, the first `CREATE TABLE` stops the import and nothing is refreshed.
+
+```yaml
+FORGE_DB_IMPORT_SQL: ${{ secrets.PREVIEW_DUMP_URL }}
+FORGE_DB_IMPORT_ON_DEPLOYMENT: true
+```
+
+###### [FORGE_DB_SEED](#forge-db-seed) {#forge-db-seed}
+Run `php artisan db:seed --force` **once** on a new site, after the first deployment finishes. Harbor's default is `false`.
+
+Accepted values:
+
+- Boolean-like `true` / `false` / `1` / `0` / `yes` / `no` / `on` / `off` (case-insensitive) - `true` runs the default seeder
+- A seeder class name in `database/seeders`, for example `DemoSeeder` - runs `--class=<SeederClass>`
+
+Harbor uses the site's [PHP version](https://laravel.com/forge/docs/servers/php) binary (`PHP 8.5` or `php85` becomes `php8.5`). The command is a Forge [site command](https://laravel.com/forge/docs/sites/commands) from the site's root directory, so it runs after Composer and migrations in your [deploy script](https://laravel.com/forge/docs/sites/deployments#deploy-script) have already completed.
+
+If the first deployment fails or times out, or the seed command fails, Harbor logs a warning and **continues** provisioning. Seeding never runs again on later deploys of the same site.
+
+Requires the `site:manage-commands` token scope. If your seeders use factories, do not pass `--no-dev` to `composer install` in the deploy script - Faker must be on the server.
+
+```yaml
+FORGE_DB_SEED: true
+```
+
+```yaml
+FORGE_DB_SEED: DemoSeeder
 ```
 
 ###### [FORGE_SSL_REQUIRED](#forge-ssl-required) {#forge-ssl-required}
@@ -394,12 +470,16 @@ FORGE_WAIT_ON_SSL: true
 ###### [FORGE_WAIT_ON_DEPLOY](#forge-wait-on-deploy) {#forge-wait-on-deploy}
 This flag pauses the provisioning process until the site deployment completes. By default, it's true, ensuring a smooth and complete deployment before any subsequent steps.
 
+When [FORGE_DB_SEED](#forge-db-seed) is set on a **new** site, Harbor always waits for that first deployment to finish (so seeders run after Composer and migrations), even if you set this to `false`. See [Database Import and Seeding](/docs/features/database-import-and-seeding#seed-after-the-first-deploy).
+
 ```yaml
 FORGE_WAIT_ON_DEPLOY: true
 ```
 
 ###### [FORGE_TIMEOUT_SECONDS](#forge-timeout-seconds) {#forge-timeout-seconds}
 This flag indicates how much time should be allowed for the deployment process. Defaults to 180 seconds.
+
+This timeout also applies when Harbor follows the first deployment so [FORGE_DB_SEED](#forge-db-seed) can run afterwards. Forge itself limits a [deployment](https://laravel.com/forge/docs/sites/deployments) to 10 minutes and a [site command](https://laravel.com/forge/docs/sites/commands) to 5 minutes.
 
 ```yaml
 FORGE_TIMEOUT_SECONDS: 180
