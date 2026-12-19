@@ -343,6 +343,57 @@ This flag indicates whether Harbor should create a [scheduled job](https://larav
 FORGE_JOB_SCHEDULER: true
 ```
 
+###### [FORGE_DAEMONS](#forge-daemons) {#forge-daemons}
+Create [daemons](https://laravel.com/forge/docs/resources/background-processes) on the Forge server for a new preview site, for example to run Laravel Horizon. Put one daemon per line. By default, it's unset.
+
+```yaml
+FORGE_DAEMONS: |
+  php artisan horizon --stopwaitsecs=3600
+```
+
+Each daemon runs as the site's user, from the site's directory, unless you change that with an option. You can add these options after the command:
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--processes=` | `1` | How many processes to run |
+| `--user=` | the site user | The user that runs the command |
+| `--directory=` | the site directory | The working directory |
+| `--startsecs=` | Forge default | Seconds the process must stay up to count as started |
+| `--stopwaitsecs=` | `10` | Seconds Supervisor waits for a graceful stop. Set it longer than your longest job. |
+| `--stopsignal=` | `SIGTERM` | The signal used to stop the process |
+
+Harbor reads every `--` option on the line as one of its own. If the command has options of its own, put the command in quotes:
+
+```yaml
+FORGE_DAEMONS: |
+  "php artisan queue:work redis --tries=3" --processes=2
+```
+
+Harbor creates daemons only when it creates the site, and [teardown](/docs/teardown) removes them. Requires the `server:create-daemons` and `server:delete-daemons` token scopes. To run several previews with Horizon on one server, see [Queues and Horizon](/docs/features/queues-and-horizon).
+
+###### [FORGE_QUEUE_WORKERS](#forge-queue-workers) {#forge-queue-workers}
+Create Laravel queue workers for a new preview site. Harbor creates each worker as a server daemon. Put one worker per line: first the queue connection, then any options. By default, it's unset.
+
+```yaml
+FORGE_QUEUE_WORKERS: |
+  redis --queue=default,emails --tries=3 --daemon
+  database --queue=reports --timeout=300 --daemon
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--daemon` | off | Run `queue:work`. Without it, Harbor runs `queue:listen`. |
+| `--queue=` | the connection's default | The queues to work, separated by commas |
+| `--numprocs=` | `1` | How many worker processes to run |
+| `--php_version=` | `php` | The PHP binary, for example `php8.3` |
+| `--timeout=`, `--sleep=`, `--delay=`, `--tries=`, `--memory=` | `--sleep` is `3`, the rest unset | Passed to the worker command |
+| `--environment=` | | Passed to the worker as `--environment` |
+| `--directory=` | the site directory | The working directory |
+| `--stopwaitsecs=` | `10` | Seconds Supervisor waits for a graceful stop |
+| `--force` | off | Run even in maintenance mode |
+
+The first line above becomes `php artisan queue:work redis --queue=default,emails --sleep=3 --tries=3`. Like daemons, workers are created only with a new site and removed on teardown. If you use Horizon, run it with [FORGE_DAEMONS](#forge-daemons) instead of queue workers.
+
 ###### [FORGE_AUTO_SOURCE_REQUIRED](#forge-auto-source-required) {#forge-auto-source-required}
 A flag to determine if environment variables should be auto-sourced during deployment. By default, it's set to false. Enable this if your deployment process requires environment variables to be sourced automatically.
 
