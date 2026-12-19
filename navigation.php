@@ -33,6 +33,7 @@ return [
             'Inertia SSR Support' => 'docs/features/enable-inertia-ssr',
             'Git Providers (GitHub / GitLab / Custom)' => 'docs/features/git-providers',
             'Database Import and Seeding' => 'docs/features/database-import-and-seeding',
+            'Queues and Horizon' => 'docs/features/queues-and-horizon',
         ]
     ]
 ];
