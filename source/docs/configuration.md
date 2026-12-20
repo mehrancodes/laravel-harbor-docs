@@ -257,6 +257,39 @@ Alternatively, as mentioned in the deploy script section, utilize a secret key f
 FORGE_ENV_KEYS: ${{ secrets.LARAVEL_ENV_KEYS }}
 ```
 
+Harbor overwrites matching keys on every provision by default. To keep values already set in an existing site's `.env`, see [FORGE_ENV_KEEP_EXISTING](#forge-env-keep-existing).
+
+###### [FORGE_ENV_KEEP_EXISTING](#forge-env-keep-existing) {#forge-env-keep-existing}
+When `true` and the site **already exists**, Harbor adds only the keys from [FORGE_ENV_KEYS](#forge-env-keys) that are missing or empty in the site [`.env`](https://laravel.com/forge/docs/sites/environment-variables). A value that is already set - for example one you edited in Forge's Environment tab - is kept.
+
+**Harbor default:** `false`. Matching keys are overwritten on every provision, the same as before this option existed.
+
+A **newly created site** always gets every key. Forge copies `.env.example` into the site `.env` during [site creation](https://laravel.com/forge/docs/sites/environment-variables), so placeholders such as `APP_ENV=local` must be overwritten on the first run.
+
+A key counts as existing only if it has a non-empty value. Harbor still fills in:
+
+- Missing keys
+- Commented-out keys (for example `# KEY=`)
+- Empty values (`STRIPE_KEY=`, `KEY=""`)
+
+If every key already has a non-empty value, Harbor does not write the `.env`. Harbor logs `Keeping existing environment variables: KEY1, KEY2` with **key names only**.
+
+There is no special case for `APP_URL`: Harbor sets it on the first run (on-forge sites, and custom domains when [FORGE_SSL_REQUIRED](#forge-ssl-required) is `true`). A later change in Forge is kept. Changing a secret in GitHub Actions will not update an existing preview while this flag is on - blank the key in Forge, or tear the site down and provision again.
+
+If Harbor cannot parse the site's `.env`, it falls back to applying every key.
+
+**Known limits**
+
+- If the first provision fails after the site is created but before the environment step, a rerun sees an existing site with placeholder `.env` values and keeps them. Tear the site down and provision again.
+- A key you blanked on purpose in Forge is filled again on the next provision.
+
+Requires `server:view` to [read](https://laravel.com/forge/docs/api-reference/sites/get-env-content) the `.env` and `site:manage-environment` to [update](https://laravel.com/forge/docs/api-reference/sites/update-env-content) it. Harbor uses Forge's org-scoped API (`/api/orgs/{slug}/...`).
+
+```yaml
+FORGE_ENV_KEYS: "GOOGLE_API=${{secrets.GOOGLE_API}}; SMS_API=${{secrets.SMS_API}}"
+FORGE_ENV_KEEP_EXISTING: true
+```
+
 ###### [FORGE_NGINX_TEMPLATE](#forge-nginx-template) {#forge-nginx-template}
 This key allows you to specify a custom [Nginx template](https://laravel.com/forge/docs/servers/nginx-templates) ID. This is useful when you need to tweak the default Nginx settings to cater to specific requirements of your application.
 

@@ -98,6 +98,12 @@ If you'd like to specify some environment keys for your Laravel project, Harbor 
 FORGE_ENV_KEYS: "GOOGLE_API=${{secrets.GOOGLE_API}}; SMS_API=${{secrets.SMS_API}}"
 ```
 
+Harbor overwrites matching keys on every provision by default. If you edit values in Forge's [Environment](https://laravel.com/forge/docs/sites/environment-variables) tab and want those edits kept on later runs of the same preview, set [FORGE_ENV_KEEP_EXISTING](/docs/configuration#forge-env-keep-existing):
+
+```yaml
+FORGE_ENV_KEEP_EXISTING: true
+```
+
 Let's tell Harbor to create a database for our project and update our database credentials environment keys. Enable the job scheduler, and pass a custom deploy script (Forge's default script for API-created sites may not include `composer install`):
 
 ```yaml
