@@ -93,6 +93,6 @@ Add `$FORGE_PHP artisan queue:restart` to your deploy script so the workers pick
 ### [Notes](#notes) {#notes}
 
 - **Quote commands that have their own options.** Harbor reads every `--` option on a `FORGE_DAEMONS` line as its own, such as `--processes`. Write `"php artisan queue:work redis --tries=3" --processes=2`.
-- **Separate lines or semicolons, not both.** If `FORGE_ENV_KEYS` contains a `;` anywhere, Harbor splits on `;` only, so keep the whole value in one style.
+- **Newlines and semicolons both separate `FORGE_ENV_KEYS` entries.** You can mix them. Quote a value that contains a `;` or spans lines. See [FORGE_ENV_KEYS](/docs/configuration#forge-env-keys).
 - **Pick the PHP binary.** `php` is the server's default PHP. If the site runs another version, use it in the command, such as `php8.3 artisan horizon`.
 - **Token scopes:** `server:create-daemons` to create daemons and workers, and `server:delete-daemons` to remove them on teardown.

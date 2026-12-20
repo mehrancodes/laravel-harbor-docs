@@ -245,17 +245,60 @@ FORGE_DEPLOY_SCRIPT: ${{ vars.LARAVEL_DEPLOY_SCRIPT }}
 ```
 
 ###### [FORGE_ENV_KEYS](#forge-env-keys) {#forge-env-keys}
-Employ this key to introduce or update your project's custom [environment variables](https://laravel.com/forge/docs/sites/environment-variables) in the site `.env` file, separated by ";":
+Add or update keys in the site [`.env` file](https://laravel.com/forge/docs/sites/environment-variables). Harbor [reads](https://laravel.com/forge/docs/api-reference/sites/get-env-content) the current file from Forge, merges your keys, validates the result, then writes it back with Forge's [update `.env` content](https://laravel.com/forge/docs/api-reference/sites/update-env-content) API (`environment` in the request body).
 
-```bash
-FORGE_ENV_KEYS: "GOOGLE_API=${{secrets.GOOGLE_API}}; SMS_API=${{secrets.SMS_API}}"
+**Harbor default:** unset. When empty, Harbor does not merge `FORGE_ENV_KEYS` (it may still write database credentials and `APP_URL` as described below). Requires the `site:manage-environment` token scope.
+
+Write one `KEY=value` assignment per entry. Separate entries with **newlines, semicolons, or both**. Newlines always start a new entry, even when the string also contains `;`. A `;` separates entries only outside single or double quotes, so a quoted value can contain `;` and newlines.
+
+```yaml
+FORGE_ENV_KEYS: "GOOGLE_API=${{ secrets.GOOGLE_API }}; SMS_API=${{ secrets.SMS_API }}"
 ```
 
-Alternatively, as mentioned in the deploy script section, utilize a secret key for easier management:
+A YAML block scalar is usually easier to read, and is the right shape for multiline values:
 
-```bash
+```yaml
+FORGE_ENV_KEYS: |
+  APP_NAME="My App"
+  APP_DEBUG=0
+  GOOGLE_API=${{ secrets.GOOGLE_API }}
+  DATABASE_URL="mysql://user:pass@host/db?options=a;b;c"
+```
+
+You can also store the whole block in a GitHub Actions secret:
+
+```yaml
 FORGE_ENV_KEYS: ${{ secrets.LARAVEL_ENV_KEYS }}
 ```
+
+**Parsing**
+
+- Keys are trimmed. Carriage returns (`\r`) are stripped from values.
+- Lines whose first non-whitespace character is `#` are skipped (including a `# comment` after a semicolon).
+- `0` is a real value: `APP_DEBUG=0` is kept. Empty unquoted values such as `APP_KEY=` are dropped.
+- Quotes around a value are kept and written into the `.env` file as you typed them. Quote values that contain spaces, `;`, or newlines, for example `APP_NAME="My App"`. Laravel documents the same quoting rule for [values with spaces](https://laravel.com/docs/12.x/configuration#environment-variable-types).
+- A multiline value must be **double-quoted**. Single-quoted values cannot span lines: Harbor's parser may accept them, but Forge (phpdotenv) rejects them.
+
+**How Harbor merges into the existing `.env`**
+
+Harbor always splits the site `.env` on newlines, never on `;`. A `;` in a value or a comment stays part of that line.
+
+- Quoted values stay together across lines, including escaped quotes inside double-quoted values (for example a PEM key, or `say \"hi\"`).
+- Comments (first non-whitespace character `#`) are left untouched.
+- `export X=` and `X = y` match the key `X`, so an override replaces the existing line instead of appending a duplicate. Every repeated occurrence of that key is replaced.
+- Keys that are not in this merge (for example a `MANUAL_ONLY` key you added in Forge) are kept.
+- Merging is idempotent: running provision again with the same keys does not add blank lines.
+
+Before calling Forge, Harbor validates the merged file with phpdotenv (`Dotenv::parse`) - the same check Forge applies. If the file is invalid, Harbor fails early with a message that starts `The merged .env file is invalid and Forge would reject it`. Anything Forge would reject fails here, including:
+
+- Unquoted values with spaces (`APP_NAME=My App` instead of `APP_NAME="My App"`)
+- Unclosed quotes
+- Multiline single-quoted values
+- Trailing text after a closing quote
+
+**Harbor-written keys.** When Harbor creates a database, it also merges the database credentials. When the site uses SSL or an [on-forge.com domain](#forge-domain), it writes `APP_URL` to the site link. Those keys override the same names in `FORGE_ENV_KEYS`. Harbor re-applies `FORGE_ENV_KEYS` on every `harbor provision`, so values you set here win over earlier provision runs.
+
+See [Queues and Horizon](/docs/features/queues-and-horizon) for a worked example that isolates Redis prefixes per preview.
 
 ###### [FORGE_NGINX_TEMPLATE](#forge-nginx-template) {#forge-nginx-template}
 This key allows you to specify a custom [Nginx template](https://laravel.com/forge/docs/servers/nginx-templates) ID. This is useful when you need to tweak the default Nginx settings to cater to specific requirements of your application.
@@ -265,16 +308,26 @@ FORGE_NGINX_TEMPLATE: 1234
 ```
 
 ###### [FORGE_NGINX_VARIABLES](#forge-nginx-variables) {#forge-nginx-variables}
-When creating a Nginx template, you can use this flag to specify a custom variable.
-This is particularly handy when you need to automatically set values inside your Nginx template, such as proxying your Nuxt.js app to a specific port.
-You may add as many variables as you like by separating them by a semicolon.
+Replace custom `{{VARIABLE}}` placeholders in the site [Nginx configuration](https://laravel.com/forge/docs/api-reference/sites/update-nginx-configuration) after Harbor creates the site. Use this with a custom [Nginx template](https://laravel.com/forge/docs/servers/nginx-templates) (`FORGE_NGINX_TEMPLATE`) that includes placeholders Forge does not substitute itself. Forge's own template variables (`{{DIRECTORY}}`, `{{SITE}}`, and the others listed in those docs) are filled in when Forge creates the site.
 
-Given you want to add a custom variable to set your Nuxt.js port after you run the application.
-In order to proxy the incoming requests from your Nginx template to the given port, you can assign a variable like **{{NUXT_CUSTOM_PORT}}** as a port number on the template.
-Now you can add a randomly generated port number to the given flag in your workflow, like below: 
+**Harbor default:** unset. Harbor applies these replacements only when it **creates** the site, not on later provision runs. Requires the `site:manage-nginx` token scope.
+
+Use `KEY=value` (the same parser as [FORGE_ENV_KEYS](#forge-env-keys)). Separate entries with newlines, semicolons, or both. Newlines always start a new entry, even when the string also contains `;`. A `;` separates entries only outside quotes, so quote a value that contains `;` or spans lines. An **unquoted** value that spans lines inside a `;`-separated list loses its later lines.
+
+Do not quote a value unless you want the quote characters written into the Nginx config.
+
+Put `{{NUXT_CUSTOM_PORT}}` in the template where the port should go, then set:
 
 ```yaml
-FORGE_NGINX_VARIABLES: "NUXT_CUSTOM_PORT:8182"
+FORGE_NGINX_VARIABLES: "NUXT_CUSTOM_PORT=8182"
+```
+
+Several variables:
+
+```yaml
+FORGE_NGINX_VARIABLES: |
+  NUXT_CUSTOM_PORT=8182
+  API_UPSTREAM=127.0.0.1:3000
 ```
 
 ###### [FORGE_PHP_VERSION](#forge-php-version) {#forge-php-version}
