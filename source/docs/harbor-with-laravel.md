@@ -92,10 +92,19 @@ If your Laravel app lives in a subdirectory of the repository (for example a [mo
 FORGE_ROOT_DIRECTORY: /apps/api
 ```
 
-If you'd like to specify some environment keys for your Laravel project, Harbor makes it easy with [FORGE_ENV_KEYS](/docs/configuration#forge-env-keys). Multiple keys can be separated by a semicolon:
+If you'd like to specify some environment keys for your Laravel project, Harbor makes it easy with [FORGE_ENV_KEYS](/docs/configuration#forge-env-keys). Separate keys with a semicolon, a newline, or both. Quote values that contain spaces (write `APP_NAME="My App"`, not `APP_NAME=My App`). `APP_DEBUG=0` is kept; an empty unquoted value such as `APP_KEY=` is dropped.
 
 ```yaml
-FORGE_ENV_KEYS: "GOOGLE_API=${{secrets.GOOGLE_API}}; SMS_API=${{secrets.SMS_API}}"
+FORGE_ENV_KEYS: "GOOGLE_API=${{ secrets.GOOGLE_API }}; SMS_API=${{ secrets.SMS_API }}"
+```
+
+A YAML block is easier when you have several keys or a multiline value:
+
+```yaml
+FORGE_ENV_KEYS: |
+  APP_NAME="My App"
+  APP_DEBUG=0
+  GOOGLE_API=${{ secrets.GOOGLE_API }}
 ```
 
 Harbor overwrites matching keys on every provision by default. If you edit values in Forge's [Environment](https://laravel.com/forge/docs/sites/environment-variables) tab and want those edits kept on later runs of the same preview, set [FORGE_ENV_KEEP_EXISTING](/docs/configuration#forge-env-keep-existing):
