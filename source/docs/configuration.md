@@ -300,6 +300,28 @@ Before calling Forge, Harbor validates the merged file with phpdotenv (`Dotenv::
 
 See [Queues and Horizon](/docs/features/queues-and-horizon) for a worked example that isolates Redis prefixes per preview.
 
+###### [FORGE_ENV_KEEP_EXISTING](#forge-env-keep-existing) {#forge-env-keep-existing}
+Keep values already set in an existing site's [`.env` file](https://laravel.com/forge/docs/sites/environment-variables) instead of overwriting them on later provisions. Harbor's default is `false`, so matching keys from [FORGE_ENV_KEYS](#forge-env-keys) still overwrite on every `harbor provision`.
+
+When this is `true` and the site **already exists**, Harbor adds only keys that are missing or empty. A value already set, including one you edited in Forge's Environment tab, is kept. A newly created site always gets every key (Forge copies `.env.example` on create, with placeholders such as `APP_ENV=local`).
+
+```yaml
+FORGE_ENV_KEEP_EXISTING: true
+```
+
+A key counts as existing only if it has a non-empty value:
+
+- `STRIPE_KEY=` and `EMPTY=""` are filled from `FORGE_ENV_KEYS`.
+- A commented `# MAIL_HOST=old` is treated as missing, so `MAIL_HOST` is added as a new line (the comment stays).
+- `APP_DEBUG=0` is a real value and is kept.
+- Database credentials and `APP_URL` have no special case: Harbor writes them on the first run, then a change in Forge is kept.
+
+If every incoming key already has a value, Harbor does not write the `.env` file. Harbor logs `Keeping existing environment variables: KEY, ...` (names only).
+
+Leave this `false` when the workflow is the source of truth for those keys. Set it to `true` when you edit values in Forge between pushes and do not want Harbor to put the GitHub values back.
+
+If the first provision creates the site but fails before the env step, a rerun treats the site as existing and can keep placeholder values from `.env.example`. Tear the site down and provision again. Clearing a key in Forge on purpose (`STRIPE_KEY=`) fills it again on the next provision. If Harbor cannot parse the existing `.env` with phpdotenv, it applies every key instead of keeping existing values.
+
 ###### [FORGE_NGINX_TEMPLATE](#forge-nginx-template) {#forge-nginx-template}
 This key allows you to specify a custom [Nginx template](https://laravel.com/forge/docs/servers/nginx-templates) ID. This is useful when you need to tweak the default Nginx settings to cater to specific requirements of your application.
 
