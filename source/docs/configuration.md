@@ -313,12 +313,18 @@ A key counts as existing only if it has a non-empty value:
 
 - `STRIPE_KEY=` and `EMPTY=""` are filled from `FORGE_ENV_KEYS`.
 - A commented `# MAIL_HOST=old` is treated as missing, so `MAIL_HOST` is added as a new line (the comment stays).
+- A value that is only whitespace counts as empty and is filled in.
 - `APP_DEBUG=0` is a real value and is kept.
-- Database credentials and `APP_URL` have no special case: Harbor writes them on the first run, then a change in Forge is kept.
+- Database credentials are only written when Harbor creates the database for a newly created site, so this setting never affects them.
+- `APP_URL` has no special case: Harbor sets it on the first run (on-forge sites, and custom domains when [FORGE_SSL_REQUIRED](#forge-ssl-required) is `true`), then a change in Forge is kept.
 
 If every incoming key already has a value, Harbor does not write the `.env` file. Harbor logs `Keeping existing environment variables: KEY, ...` (names only).
 
 Leave this `false` when the workflow is the source of truth for those keys. Set it to `true` when you edit values in Forge between pushes and do not want Harbor to put the GitHub values back.
+
+Changing a secret in GitHub Actions will not update an existing preview while this flag is on. Blank the key in Forge, or tear the site down and provision again.
+
+Requires `server:view` to [read](https://laravel.com/forge/docs/api-reference/sites/get-env-content) the `.env` and `site:manage-environment` to [update](https://laravel.com/forge/docs/api-reference/sites/update-env-content) it.
 
 If the first provision creates the site but fails before the env step, a rerun treats the site as existing and can keep placeholder values from `.env.example`. Tear the site down and provision again. Clearing a key in Forge on purpose (`STRIPE_KEY=`) fills it again on the next provision. If Harbor cannot parse the existing `.env` with phpdotenv, it applies every key instead of keeping existing values.
 
