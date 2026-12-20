@@ -275,7 +275,7 @@ FORGE_ENV_KEYS: ${{ secrets.LARAVEL_ENV_KEYS }}
 
 - Keys are trimmed. Carriage returns (`\r`) are stripped from values.
 - Lines whose first non-whitespace character is `#` are skipped (including a `# comment` after a semicolon).
-- `0` is a real value: `APP_DEBUG=0` is kept. Empty unquoted values such as `APP_KEY=` are dropped.
+- `0` is a real value: `APP_DEBUG=0` is kept. Empty unquoted values such as `APP_KEY=` are dropped, but an empty quoted value such as `APP_KEY=""` is kept (written as an empty string).
 - Quotes around a value are kept and written into the `.env` file as you typed them. Quote values that contain spaces, `;`, or newlines, for example `APP_NAME="My App"`. Laravel documents the same quoting rule for [values with spaces](https://laravel.com/docs/12.x/configuration#environment-variable-types).
 - A multiline value must be **double-quoted**. Single-quoted values cannot span lines: Harbor's parser may accept them, but Forge (phpdotenv) rejects them.
 
@@ -292,11 +292,11 @@ Harbor always splits the site `.env` on newlines, never on `;`. A `;` in a value
 Before calling Forge, Harbor validates the merged file with phpdotenv (`Dotenv::parse`) - the same check Forge applies. If the file is invalid, Harbor fails early with a message that starts `The merged .env file is invalid and Forge would reject it`. Anything Forge would reject fails here, including:
 
 - Unquoted values with spaces (`APP_NAME=My App` instead of `APP_NAME="My App"`)
-- Unclosed quotes
+- An unclosed quote followed by more lines
 - Multiline single-quoted values
 - Trailing text after a closing quote
 
-**Harbor-written keys.** When Harbor creates a database, it also merges the database credentials. When the site uses SSL or an [on-forge.com domain](#forge-domain), it writes `APP_URL` to the site link. Those keys override the same names in `FORGE_ENV_KEYS`. Harbor re-applies `FORGE_ENV_KEYS` on every `harbor provision`, so values you set here win over earlier provision runs.
+**Harbor-written keys.** When Harbor creates a database, it also merges the database credentials. When the site uses SSL or an [on-forge.com domain](#forge-domain), it writes `APP_URL` to the site link. Those keys override the same names in `FORGE_ENV_KEYS`. On an existing site, the values in `FORGE_ENV_KEYS` overwrite what is in the site `.env` on every provision, including values someone edited in Forge, unless [FORGE_ENV_KEEP_EXISTING](#forge-env-keep-existing) is `true`.
 
 See [Queues and Horizon](/docs/features/queues-and-horizon) for a worked example that isolates Redis prefixes per preview.
 
