@@ -181,6 +181,8 @@ Cases 2 to 5 show which Harbor settings to use. This section puts them in a comp
 
 GitLab CI does not use GitHub Actions expressions such as `${{ github.head_ref }}` or `${{ secrets.X }}`. In `.gitlab-ci.yml` you write `$VARIABLE`, and secrets live in **Settings > CI/CD > Variables**.
 
+This example was tested end to end on a GitLab test project: provisioning created a preview site, Harbor posted the merge request comment, and teardown removed the site.
+
 #### [1. Store the secrets as CI/CD variables](#gitlab-ci-variables) {#gitlab-ci-variables}
 
 Add these in your project under **Settings > CI/CD > Variables**. Never write a token inline in `.gitlab-ci.yml`.
