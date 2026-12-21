@@ -38,6 +38,8 @@ See also the [configuration reference](/docs/configuration#forge-git-provider).
 
 `FORGE_GIT_REPOSITORY` (`owner/repo` or `group/project`) is always required. Each case below lists the other env vars it needs.
 
+Running Harbor from GitLab CI? The cases below show the Harbor settings only. For a complete `.gitlab-ci.yml`, see [GitLab CI](#gitlab-ci).
+
 ---
 
 ### [Case 1 - GitHub (native)](#case-github) {#case-github}
@@ -68,15 +70,17 @@ Same pattern as GitHub: one provider covers clone and API.
 ```yaml
 FORGE_GIT_PROVIDER: gitlab
 FORGE_GIT_REPOSITORY: my-group/my-project
-FORGE_GIT_BRANCH: ${{ github.head_ref }}
+FORGE_GIT_BRANCH: $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME
 ```
 
 Optional:
 
 ```yaml
 FORGE_DEPLOY_KEY: true
-GIT_TOKEN: ${{ secrets.GITLAB_TOKEN }} # PAT / project token with api scope
+GIT_TOKEN: $GITLAB_TOKEN # masked CI/CD variable holding a PAT / project token with api scope
 ```
+
+These snippets use GitLab CI/CD variables. For the full `.gitlab-ci.yml`, see [GitLab CI](#gitlab-ci).
 
 ---
 
@@ -87,14 +91,14 @@ Use Forge’s `gitlab-custom` source-control connection. Harbor can treat that a
 ```yaml
 FORGE_GIT_PROVIDER: gitlab-custom
 FORGE_GIT_REPOSITORY: my-group/my-project
-FORGE_GIT_BRANCH: ${{ github.head_ref }}
+FORGE_GIT_BRANCH: $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME
 ```
 
 If Harbor should register deploy keys or post MR comments against that instance:
 
 ```yaml
 FORGE_DEPLOY_KEY: true
-GIT_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+GIT_TOKEN: $GITLAB_TOKEN # masked CI/CD variable
 GIT_API_URL: https://gitlab.example.com/api/v4
 ```
 
@@ -114,12 +118,12 @@ Forge clones with a full SSH URL (`custom`). For `github.com` and `gitlab.com` U
 FORGE_GIT_PROVIDER: custom
 FORGE_GIT_REPOSITORY: my-group/my-project
 FORGE_GIT_REPOSITORY_URL: git@gitlab.example.com:my-group/my-project.git
-FORGE_GIT_BRANCH: ${{ github.head_ref }}
+FORGE_GIT_BRANCH: $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME
 
 # Harbor still talks to GitLab for deploy keys / MR comments:
 FORGE_GIT_API_PROVIDER: gitlab
 GIT_API_URL: https://gitlab.example.com/api/v4
-GIT_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+GIT_TOKEN: $GITLAB_TOKEN # masked CI/CD variable
 FORGE_DEPLOY_KEY: true
 ```
 
@@ -149,11 +153,11 @@ Forge still needs `custom` + `FORGE_GIT_REPOSITORY_URL`. You attach the deploy k
 FORGE_GIT_PROVIDER: custom
 FORGE_GIT_REPOSITORY: my-group/my-project
 FORGE_GIT_REPOSITORY_URL: git@gitlab.example.com:my-group/my-project.git
-FORGE_GIT_BRANCH: ${{ github.head_ref }}
+FORGE_GIT_BRANCH: $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME
 FORGE_DEPLOY_KEY: true
-FORGE_DEPLOY_KEY_PUBLIC: ${{ secrets.FORGE_DEPLOY_KEY_PUBLIC }}
-FORGE_DEPLOY_KEY_PRIVATE: ${{ secrets.FORGE_DEPLOY_KEY_PRIVATE }}
 ```
+
+On GitLab CI, create `FORGE_DEPLOY_KEY_PUBLIC` and `FORGE_DEPLOY_KEY_PRIVATE` as **CI/CD variables** with exactly those names (Settings > CI/CD > Variables). Harbor reads them from the job environment, so you do not repeat them in `.gitlab-ci.yml`. Mark them **protected** if you only run previews from protected branches. GitLab cannot mask a multi-line value, so the private key cannot be masked.
 
 Add the public key to the repo’s deploy keys before (or right after) the first provision. Leave `FORGE_GIT_API_PROVIDER` unset unless you also want Harbor to post comments (then set it + `GIT_TOKEN` as in case 4).
 
@@ -168,6 +172,106 @@ FORGE_GIT_BRANCH: ${{ github.head_ref }}
 ```
 
 Harbor does not manage Bitbucket deploy keys or comments via API yet. Rely on Forge’s Bitbucket link or server SSH access.
+
+---
+
+### [GitLab CI](#gitlab-ci) {#gitlab-ci}
+
+Cases 2 to 5 show which Harbor settings to use. This section puts them in a complete `.gitlab-ci.yml` that provisions a preview site for a **merge request** and tears it down again. It assumes [case 2](#case-gitlab) (GitLab.com linked in Forge). For self-hosted GitLab, swap in the settings from [case 3](#case-gitlab-custom) or [case 4](#case-custom-with-api).
+
+GitLab CI does not use GitHub Actions expressions such as `${{ github.head_ref }}` or `${{ secrets.X }}`. In `.gitlab-ci.yml` you write `$VARIABLE`, and secrets live in **Settings > CI/CD > Variables**.
+
+#### [1. Store the secrets as CI/CD variables](#gitlab-ci-variables) {#gitlab-ci-variables}
+
+Add these in your project under **Settings > CI/CD > Variables**. Never write a token inline in `.gitlab-ci.yml`.
+
+| Variable | Value | Notes |
+|---|---|---|
+| `FORGE_TOKEN` | Your Forge API token | Mask it |
+| `FORGE_SERVER` | Forge server ID | |
+| `FORGE_ORGANIZATION` | Forge organization slug | Required by Harbor v2 |
+| `GITLAB_TOKEN` | GitLab personal or project access token with `api` scope | Only for [MR comments](#gitlab-ci-comments) or [deploy keys](#deploy-keys). Mask it |
+
+Harbor reads `FORGE_TOKEN`, `FORGE_SERVER` and `FORGE_ORGANIZATION` straight from the job environment, so you do not repeat them in the YAML.
+
+GitLab only passes **protected** variables to pipelines on protected branches and tags. Merge request pipelines from ordinary feature branches will not see a protected variable, so leave the box unchecked for these.
+
+#### [2. Add the jobs](#gitlab-ci-jobs) {#gitlab-ci-jobs}
+
+```yaml
+stages:
+  - deploy
+
+variables:
+  FORGE_GIT_PROVIDER: gitlab
+  FORGE_GIT_REPOSITORY: $CI_MERGE_REQUEST_PROJECT_PATH
+  FORGE_GIT_BRANCH: $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME
+  # One stable label per merge request: provision and teardown must use the same value.
+  SUBDOMAIN_NAME: mr-$CI_MERGE_REQUEST_IID
+  # Optional. $$ keeps a literal $ so Forge, not GitLab, expands it. See below.
+  FORGE_DEPLOY_SCRIPT: "cd $$FORGE_SITE_PATH; git pull origin $$FORGE_SITE_BRANCH; composer install;"
+
+.harbor:
+  stage: deploy
+  image: kirschbaumdevelopment/laravel-test-runner:8.3
+  rules:
+    # Merge request pipelines only, started by hand with the play button.
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+  before_script:
+    - composer global require mehrancodes/laravel-harbor:^2.2 -q
+
+harbor-provision:
+  extends: .harbor
+  script:
+    - harbor provision
+
+harbor-teardown:
+  extends: .harbor
+  script:
+    - harbor teardown
+```
+
+What this does:
+
+- **Merge request only.** The `rules:` entry makes both jobs exist only in merge request pipelines. That is also the only place `CI_MERGE_REQUEST_PROJECT_PATH`, `CI_MERGE_REQUEST_SOURCE_BRANCH_NAME` and `CI_MERGE_REQUEST_IID` are set.
+- **Manual.** `when: manual` means nothing is provisioned until someone clicks play on `harbor-provision`. Remove it (keep the `if:`) to provision on every push to the merge request.
+- **Same site on both jobs.** Harbor finds the site again from `FORGE_SERVER`, `FORGE_GIT_REPOSITORY`, `SUBDOMAIN_NAME` (or the branch name) and `FORGE_DOMAIN`. Keep those identical in both jobs, which is why they sit in the global `variables:` block. See [FORGE_DOMAIN](/docs/configuration#forge-domain).
+- **Harbor v2 needs PHP 8.2 or newer**, so use a `laravel-test-runner` image tagged `8.2` or higher.
+
+#### [The `$$` escaping](#gitlab-ci-escaping) {#gitlab-ci-escaping}
+
+GitLab expands `$NAME` inside `variables:` before the job starts. A deploy script such as `git pull origin $FORGE_SITE_BRANCH` would lose `$FORGE_SITE_BRANCH` (GitLab has no such variable, so it becomes empty). Write `$$FORGE_SITE_BRANCH` instead. GitLab turns `$$` into a literal `$`, Harbor sends the script to Forge unchanged, and Forge fills in `$FORGE_SITE_BRANCH` when the site deploys.
+
+The same applies to `$FORGE_SITE_PATH` and any other `$` you want to reach Forge untouched. See [FORGE_DEPLOY_SCRIPT](/docs/configuration#forge-deploy-script).
+
+#### [3. Optional: comment on the merge request](#gitlab-ci-comments) {#gitlab-ci-comments}
+
+To have Harbor post the site link on the merge request when it first creates the site, add these variables to the `harbor-provision` job:
+
+```yaml
+harbor-provision:
+  extends: .harbor
+  variables:
+    GIT_COMMENT_ENABLED: "true"
+    GIT_TOKEN: $GITLAB_TOKEN
+    GIT_ISSUE_NUMBER: $CI_MERGE_REQUEST_IID
+  script:
+    - harbor provision
+```
+
+- Use `CI_MERGE_REQUEST_IID`, the project-scoped number in the merge request URL. Do **not** use `CI_MERGE_REQUEST_ID`, which is GitLab's global id and points at a different (or no) merge request.
+- Quote `"true"`: GitLab variable values must be strings.
+- With `GIT_COMMENT_ENABLED` on, Harbor fails validation if `GIT_TOKEN` or `GIT_ISSUE_NUMBER` is empty.
+- The comment is posted once, when the site is first created. More details in [Announcement Comments](/docs/features/announcement-comments#gitlab-merge-requests).
+
+#### [4. Optional: Harbor-managed deploy keys](#gitlab-ci-deploy-keys) {#gitlab-ci-deploy-keys}
+
+If you set `FORGE_DEPLOY_KEY: "true"` (see [Deploy keys](#deploy-keys)), pass `GIT_TOKEN: $GITLAB_TOKEN` to **both** jobs. Provision uses it to register the key, and teardown uses it to remove the key again. Without a token on teardown, Harbor only prints a warning and the deploy key stays on the project until you remove it by hand.
+
+#### [Cleaning up](#gitlab-ci-teardown) {#gitlab-ci-teardown}
+
+`harbor-teardown` runs `harbor teardown` with the same variables as provision, so it finds and removes the same site and the extras Harbor set up for it (database user, daemons, scheduled job and, with a token, the deploy key). Run it by hand after the merge request is merged or closed. These jobs do not start teardown on their own when the merge request closes, unlike the GitHub Actions cleanup workflow.
 
 ---
 
