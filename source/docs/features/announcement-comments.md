@@ -41,13 +41,13 @@ GIT_ISSUE_NUMBER: ${{ github.event.number }}
 Harbor posts to `POST /projects/{repo}/merge_requests/{iid}/notes` using the GitLab REST API. Use the merge request **iid** (the project-scoped number shown in the MR URL), not the global merge request id.
 
 #### [Workflow configuration](#gitlab-workflow-configuration) {#gitlab-workflow-configuration}
-Create a GitLab personal access token with **`api`** scope and store it as a workflow secret (for example `GITLAB_TOKEN`). Then configure your harbor-deploy workflow:
+Create a GitLab personal access token with **`api`** scope and store it as a masked CI/CD variable (for example `GITLAB_TOKEN`). Then add these variables to your Harbor job in `.gitlab-ci.yml` (full example: [GitLab CI](/docs/features/git-providers#gitlab-ci)):
 
 ```yaml
 FORGE_GIT_PROVIDER: gitlab
-GIT_COMMENT_ENABLED: true
-GIT_TOKEN: ${{ secrets.GITLAB_TOKEN }}
-GIT_ISSUE_NUMBER: ${{ env.CI_MERGE_REQUEST_IID }}
+GIT_COMMENT_ENABLED: "true"
+GIT_TOKEN: $GITLAB_TOKEN
+GIT_ISSUE_NUMBER: $CI_MERGE_REQUEST_IID
 ```
 
 For self-hosted GitLab where Forge clones via `custom`, point Harbor at the GitLab API explicitly:
@@ -57,12 +57,12 @@ FORGE_GIT_PROVIDER: custom
 FORGE_GIT_REPOSITORY_URL: git@gitlab.example.com:my-group/my-project.git
 FORGE_GIT_API_PROVIDER: gitlab
 GIT_API_URL: https://gitlab.example.com/api/v4
-GIT_COMMENT_ENABLED: true
-GIT_TOKEN: ${{ secrets.GITLAB_TOKEN }}
-GIT_ISSUE_NUMBER: ${{ env.CI_MERGE_REQUEST_IID }}
+GIT_COMMENT_ENABLED: "true"
+GIT_TOKEN: $GITLAB_TOKEN
+GIT_ISSUE_NUMBER: $CI_MERGE_REQUEST_IID
 ```
 
-On GitHub Actions, replace `CI_MERGE_REQUEST_IID` with the MR iid from your pipeline (for example a workflow input or a prior job output). The value must be the MR **iid**, not the global id.
+`CI_MERGE_REQUEST_IID` is only set in merge request pipelines. The value must be the MR **iid**, not the global id (`CI_MERGE_REQUEST_ID`).
 
 ---
 

@@ -190,7 +190,7 @@ GIT_COMMENT_ENABLED: true
 ```
 
 ###### [GIT_ISSUE_NUMBER](#git-issue-number) {#git-issue-number}
-The pull request number (GitHub) or merge request **iid** (GitLab) Harbor should comment on. On GitHub Actions, `${{ github.event.number }}` is typical. On GitLab CI, use the MR iid (for example `${{ env.CI_MERGE_REQUEST_IID }}`), not the global merge request id.
+The pull request number (GitHub) or merge request **iid** (GitLab) Harbor should comment on. On GitHub Actions, `${{ github.event.number }}` is typical. On GitLab CI, use the MR iid (`$CI_MERGE_REQUEST_IID`), not the global merge request id (`CI_MERGE_REQUEST_ID`).
 
 ```yaml
 GIT_ISSUE_NUMBER: ${{ github.event.number }}
