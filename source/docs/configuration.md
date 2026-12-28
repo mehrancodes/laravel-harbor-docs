@@ -631,7 +631,7 @@ Optional. Setting it makes Harbor add one Forge security rule, named "Harbor pre
 
 The password must not contain spaces; Harbor refuses it. Use [AUTH_USERNAME](#auth-username) to change the username.
 
-Harbor adds the rule only when the site has none with that name. When it adds the rule, the login is posted in plain text in the pull request [announcement comment](/docs/features/announcement-comments). A rerun adds no second rule and shows no login.
+Harbor adds the rule only when the site has none with that name. If pull request comments are enabled and the site is newly created, the login is posted in plain text in the [announcement comment](/docs/features/announcement-comments). Otherwise no login is shown. A rerun adds no second rule.
 
 Changing the password does not update an existing preview. The rule keeps the login it was created with.
 
