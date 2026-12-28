@@ -361,7 +361,7 @@ FORGE_NGINX_VARIABLES: |
 ###### [FORGE_PHP_VERSION](#forge-php-version) {#forge-php-version}
 Specify the [PHP version](https://laravel.com/forge/docs/servers/php) Forge should use for the site (for example `php83` or `php84`). When omitted, Harbor does not send `php_version`, so Forge uses the server's default PHP version. The version must already be installed on the server.
 
-Harbor also runs its own commands with the site's PHP binary (`php84` becomes `php8.4`): the [scheduler job](#forge-job-scheduler), the Inertia.js SSR daemon and its `inertia:stop-ssr` deploy script line, and the [database seeder](#forge-db-seed). If no version is set, they use plain `php`.
+Harbor also runs its own commands with the site's PHP binary (`php84` becomes `php8.4`): the [scheduler job](#forge-job-scheduler), the Inertia.js SSR daemon and its `inertia:stop-ssr` deploy script line, and the [database seeder](#forge-db-seed). They use the PHP version Forge reports for the site, even when `FORGE_PHP_VERSION` is not set. Plain `php` is used only when no version is known.
 
 ```yaml
 FORGE_PHP_VERSION: php81
