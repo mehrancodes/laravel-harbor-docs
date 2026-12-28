@@ -21,9 +21,9 @@ env:
 This environment variable instructs Harbor to enable SSR for your Inertia.js application.
 
 #### [PHP Version](#php-version) {#php-version}
-Harbor starts the SSR daemon and adds the `inertia:stop-ssr` line to the deploy script with the site's PHP binary, for example `php8.4 artisan inertia:start-ssr`. The version comes from [FORGE_PHP_VERSION](/docs/configuration#forge-php-version). Without it, plain `php` is used.
+Harbor starts the SSR daemon and adds the `inertia:stop-ssr` line to the deploy script with the site's PHP binary, for example `php8.4 artisan inertia:start-ssr`. The version is the one Forge reports for the site, which you can set with [FORGE_PHP_VERSION](/docs/configuration#forge-php-version). Plain `php` is used only when no version is known.
 
-Harbor creates the daemon only for newly made sites. A preview that already exists keeps its old daemon, which runs plain `php`. Teardown removes both the old and the new daemon.
+Harbor creates the daemon only for newly made sites. A preview made by an older Harbor version keeps its old daemon, which runs plain `php`. Teardown removes both the old and the new daemon.
 
 #### [Update Teardown Workflow](#update-teardown-workflow) {#update-teardown-workflow}
 Ensure that when tearing down the preview environment, you include the `INERTIA_SSR_ENABLED=true` environment variable in your `harbor-cleanup.yml` workflow.
