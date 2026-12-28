@@ -625,3 +625,25 @@ Optional. Overrides the site URL Harbor publishes (pull request comments, Slack,
 ```yaml
 FORGE_ENVIRONMENT_URL: https://custom-url.test
 ```
+
+###### [AUTH_PASSWORD](#auth-password) {#auth-password}
+Optional. Setting it makes Harbor add one Forge security rule, named "Harbor preview login", over the whole site, so visitors must log in. When omitted, Harbor adds no rule.
+
+The password must not contain spaces; Harbor refuses it. Use [AUTH_USERNAME](#auth-username) to change the username.
+
+Harbor adds the rule only when the site has none with that name. When it adds the rule, the login is posted in plain text in the pull request [announcement comment](/docs/features/announcement-comments). A rerun adds no second rule and shows no login.
+
+Changing the password does not update an existing preview. The rule keeps the login it was created with.
+
+```yaml
+AUTH_PASSWORD: ${{ secrets.PREVIEW_PASSWORD }}
+```
+
+**Caution**: If a generic `AUTH_PASSWORD` is already set in your CI, every preview gets locked behind it. Check for it before you use this name.
+
+###### [AUTH_USERNAME](#auth-username) {#auth-username}
+Optional. The username of the security rule. Defaults to `preview`. It needs [AUTH_PASSWORD](#auth-password); setting a username without a password stops Harbor with an error naming `AUTH_PASSWORD`.
+
+```yaml
+AUTH_USERNAME: preview
+```
