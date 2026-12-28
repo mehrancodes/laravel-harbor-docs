@@ -361,7 +361,7 @@ FORGE_NGINX_VARIABLES: |
 ###### [FORGE_PHP_VERSION](#forge-php-version) {#forge-php-version}
 Specify the [PHP version](https://laravel.com/forge/docs/servers/php) Forge should use for the site (for example `php83` or `php84`). When omitted, Harbor does not send `php_version`, so Forge uses the server's default PHP version. The version must already be installed on the server.
 
-Harbor also runs its own commands with the site's PHP binary (`php84` becomes `php8.4`): the [scheduler job](#forge-job-scheduler), the Inertia.js SSR daemon and its `inertia:stop-ssr` deploy script line, and the [database seeder](#forge-db-seed). If no version is set, they use plain `php`.
+Harbor also writes these commands with that site PHP binary, not the server's default `php`: the [scheduler job](#forge-job-scheduler), the Inertia.js SSR [background process](/docs/features/enable-inertia-ssr) and its `inertia:stop-ssr` [deploy script](https://laravel.com/forge/docs/sites/deployments#deploy-script) line, and the [database seeder](#forge-db-seed). It uses the PHP version Forge reports for the site, or this setting if the site has none. Forge's strings (`php84` or `PHP 8.4`) become `php8.4`. If Harbor cannot determine a version, it uses `php`.
 
 ```yaml
 FORGE_PHP_VERSION: php81
@@ -420,7 +420,9 @@ FORGE_SITE_ISOLATION: true
 ```
 
 ###### [FORGE_JOB_SCHEDULER](#forge-job-scheduler) {#forge-job-scheduler}
-This flag indicates whether Harbor should create a [scheduled job](https://laravel.com/forge/docs/resources/scheduler) for Laravel's task scheduler. By default, it's set to false. The job runs with the site's PHP version (see [FORGE_PHP_VERSION](#forge-php-version)), for example `php8.4`. A job made by an older Harbor version with plain `php` counts as already in place, and teardown removes it.
+This flag indicates whether Harbor should create a [scheduled job](https://laravel.com/forge/docs/resources/scheduler) for Laravel's task scheduler. By default, it's set to false.
+
+The job runs `{php} /home/{user}/{site}/artisan schedule:run` with the site's [PHP version](#forge-php-version) binary (for example `php8.4`). An older Harbor job that used plain `php` still counts as in place, so Harbor does not add a second job. [Teardown](/docs/teardown) removes either form.
 
 ```yaml
 FORGE_JOB_SCHEDULER: true
@@ -560,7 +562,7 @@ Accepted values:
 - Boolean-like `true` / `false` / `1` / `0` / `yes` / `no` / `on` / `off` (case-insensitive) - `true` runs the default seeder
 - A seeder class name in `database/seeders`, for example `DemoSeeder` - runs `--class=<SeederClass>`
 
-Harbor uses the site's [PHP version](https://laravel.com/forge/docs/servers/php) binary (`PHP 8.5` or `php85` becomes `php8.5`). The command is a Forge [site command](https://laravel.com/forge/docs/sites/commands) from the site's root directory, so it runs after Composer and migrations in your [deploy script](https://laravel.com/forge/docs/sites/deployments#deploy-script) have already completed.
+Harbor uses the site's [PHP version](#forge-php-version) binary (`PHP 8.5` or `php85` becomes `php8.5`). If it cannot determine a version, it uses `php`. The command is a Forge [site command](https://laravel.com/forge/docs/sites/commands) from the site's root directory, so it runs after Composer and migrations in your [deploy script](https://laravel.com/forge/docs/sites/deployments#deploy-script) have already completed.
 
 If the first deployment fails or times out, or the seed command fails, Harbor logs a warning and **continues** provisioning. Seeding never runs again on later deploys of the same site.
 

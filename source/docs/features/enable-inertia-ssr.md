@@ -21,9 +21,9 @@ env:
 This environment variable instructs Harbor to enable SSR for your Inertia.js application.
 
 #### [PHP Version](#php-version) {#php-version}
-Harbor starts the SSR daemon and adds the `inertia:stop-ssr` line to the deploy script with the site's PHP binary, for example `php8.4 artisan inertia:start-ssr`. The version comes from [FORGE_PHP_VERSION](/docs/configuration#forge-php-version). Without it, plain `php` is used.
+When Harbor creates the site, it starts a Forge [background process](https://laravel.com/forge/docs/resources/background-processes) with `{php} artisan inertia:start-ssr` and appends `{php} artisan inertia:stop-ssr` to the [deploy script](https://laravel.com/forge/docs/sites/deployments#deploy-script). `{php}` is the site's [PHP version](/docs/configuration#forge-php-version) binary (for example `php8.4`), from the version Forge reports for the site, or `FORGE_PHP_VERSION` if the site has none. If Harbor cannot determine a version, it uses `php`.
 
-Harbor creates the daemon only for newly made sites. A preview that already exists keeps its old daemon, which runs plain `php`. Teardown removes both the old and the new daemon.
+Harbor does this only for a newly created site. An existing preview keeps whatever daemon it already has. [Teardown](/docs/teardown) removes a daemon started with either `php artisan inertia:start-ssr` or the versioned binary.
 
 #### [Update Teardown Workflow](#update-teardown-workflow) {#update-teardown-workflow}
 Ensure that when tearing down the preview environment, you include the `INERTIA_SSR_ENABLED=true` environment variable in your `harbor-cleanup.yml` workflow.

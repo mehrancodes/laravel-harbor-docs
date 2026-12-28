@@ -86,6 +86,8 @@ If you don't want to use the default PHP version used by the Laravel Forge, you 
 FORGE_PHP_VERSION: php83
 ```
 
+Harbor uses the site's PHP binary (for example `php8.3`) for the [scheduler job](/docs/configuration#forge-job-scheduler), the [seeder](/docs/configuration#forge-db-seed), and [Inertia SSR](/docs/features/enable-inertia-ssr) if you enable it. If you omit this key, Forge still assigns the server's default PHP version to the site, and Harbor uses that — it does not fall back to plain `php` just because the key is missing.
+
 If your Laravel app lives in a subdirectory of the repository (for example a [monorepo](https://laravel.com/forge/docs/changelog)), set [FORGE_ROOT_DIRECTORY](/docs/configuration#forge-root-directory) so Forge uses that path as the application root when it creates the site. [FORGE_DIRECTORY](/docs/configuration#forge-directory) remains the web directory Nginx serves (Harbor default `/public`):
 
 ```yaml

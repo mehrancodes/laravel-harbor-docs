@@ -61,6 +61,6 @@ jobs:
 
 Consider the previous pull request we have created for provisioning the site, where the branch name was 'add-user-notification'.
 After we are done with testing out our changes on the preview site, this workflow gets triggered when we merge or close the pull request.
-Running the `harbor teardown` removes the previously created task scheduler, database, database user, and finally, the site for the related site on Forge.
+Running the `harbor teardown` removes the previously created task scheduler, database, database user, and finally, the site for the related site on Forge. Harbor removes the scheduler job (and the Inertia SSR [background process](/docs/features/enable-inertia-ssr), if `INERTIA_SSR_ENABLED` is set) whether it was created with the versioned PHP binary or the older plain `php` form.
 
 Use the same [FORGE_DOMAIN](/docs/configuration#forge-domain) setting as provision (omit it, or set `on-forge.com`, for Forge's free on-forge.com domain). Pass the same `FORGE_SERVER`, `FORGE_GIT_REPOSITORY`, and label (`SUBDOMAIN_NAME` or `FORGE_GIT_BRANCH`) so Harbor can recompute the suffixed name (`<label>-<hash>`).

@@ -157,7 +157,7 @@ Boolean-like values (`true` / `false` / `1` / `0` / `yes` / `no` / `on` / `off`,
 FORGE_DB_SEED: DemoSeeder
 ```
 
-Harbor maps the site's [PHP version](https://laravel.com/forge/docs/servers/php) to the CLI binary (`php85` or `PHP 8.5` becomes `php8.5 artisan db:seed --force`).
+Harbor maps the site's [PHP version](/docs/configuration#forge-php-version) to the CLI binary (`php85` or `PHP 8.5` becomes `php8.5 artisan db:seed --force`). If it cannot determine a version, it uses `php`.
 
 If the first deployment fails or exceeds [FORGE_TIMEOUT_SECONDS](/docs/configuration#forge-timeout-seconds) (Harbor default `180`), Harbor skips the seed, logs a warning, and **continues** provisioning. A failed seed command does the same.
 
