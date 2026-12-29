@@ -28,6 +28,7 @@ return [
     ],
     'Features' => [
         'children' => [
+            'Password Protection' => 'docs/features/password-protection',
             'Slack Announcement Notifications' => 'docs/features/slack-announcement-notifications',
             'Announcement Comments (GitHub / GitLab)' => 'docs/features/announcement-comments',
             'Inertia SSR Support' => 'docs/features/enable-inertia-ssr',
