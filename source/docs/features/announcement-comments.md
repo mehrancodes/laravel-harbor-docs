@@ -69,6 +69,7 @@ GIT_ISSUE_NUMBER: $CI_MERGE_REQUEST_IID
 ### [Shared notes](#shared-notes) {#shared-notes}
 
 - **First create only** - Announcement comments are sent only when the site is first created. Subsequent pushes to the same pull or merge request do not trigger another comment.
+- **Site login** - With [Password Protection](/docs/features/password-protection) on, the comment can also show the preview's username and password in plain text.
 - **Site URL** - The comment's Environment Url is the created site's URL. On Forge's free `on-forge.com` domain that includes Harbor's stable hash suffix - see [FORGE_DOMAIN](/docs/configuration#forge-domain).
 
 - **Supported API providers** - Comments require a supported Git API provider: `github`, `gitlab`, or `gitlab-custom`. With `FORGE_GIT_PROVIDER=custom`, Harbor infers the API from a `github.com` / `gitlab.com` repository URL; set `FORGE_GIT_API_PROVIDER` for self-hosted hosts.

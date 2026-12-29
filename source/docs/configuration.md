@@ -625,3 +625,17 @@ Optional. Overrides the site URL Harbor publishes (pull request comments, Slack,
 ```yaml
 FORGE_ENVIRONMENT_URL: https://custom-url.test
 ```
+
+###### [AUTH_PASSWORD](#auth-password) {#auth-password}
+Optional. Setting it makes Harbor add one Forge security rule over the whole site, so visitors must log in. The password must not contain spaces. See [Password Protection](/docs/features/password-protection) for when the login is posted and how to change or remove it.
+
+```yaml
+AUTH_PASSWORD: ${{ secrets.PREVIEW_PASSWORD }}
+```
+
+###### [AUTH_USERNAME](#auth-username) {#auth-username}
+Optional. The username for [password protection](/docs/features/password-protection). Defaults to `preview`. It needs [AUTH_PASSWORD](#auth-password).
+
+```yaml
+AUTH_USERNAME: preview
+```

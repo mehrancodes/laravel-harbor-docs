@@ -98,6 +98,7 @@ concurrency:
 
 - **Environment Variables**: Sets up necessary variables for Harbor provisioning. `FORGE_DOMAIN` is optional - omit it (or set `on-forge.com`) to use Forge's free [on-forge.com domain](/docs/configuration#forge-domain). Set [FORGE_DOMAIN](/docs/configuration#forge-domain) to a host you already point at the server when you want a custom domain instead.
 - **Command**: Executes `harbor provision`.
+- **Password protection**: The preview is public by default. To require a login, see [Password Protection](/docs/features/password-protection).
 
 
 ### Steps to Configure the Workflow
