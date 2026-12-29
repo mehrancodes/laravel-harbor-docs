@@ -604,7 +604,7 @@ FORGE_WAIT_ON_SSL: true
 ###### [FORGE_WAIT_ON_DEPLOY](#forge-wait-on-deploy) {#forge-wait-on-deploy}
 This flag pauses the provisioning process until the site deployment completes. By default, it's true, ensuring a smooth and complete deployment before any subsequent steps.
 
-Harbor follows the real deployment that it started, not the site status. If that deployment fails or times out, Harbor prints the deployment output, or a link to the site in Forge if the output can't be fetched. The other steps still run, but `provision` then exits with code 1 and does not print "Provisioning complete!". The pull request comment gets a note that the deployment failed.
+Harbor follows the real deployment that it started, not the site status. If that deployment fails or times out, Harbor prints the deployment output, or a link to the site in Forge if the output can't be fetched. The other steps still run, but `provision` then exits with code 1 and does not print "Provisioning complete!". On a new site with pull request comments turned on, the comment also notes that the deployment failed.
 
 When [FORGE_DB_SEED](#forge-db-seed) is set on a **new** site, Harbor always waits for that first deployment to finish (so seeders run after Composer and migrations), even if you set this to `false`. See [Database Import and Seeding](/docs/features/database-import-and-seeding#seed-after-the-first-deploy).
 
