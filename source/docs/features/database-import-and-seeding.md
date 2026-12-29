@@ -159,9 +159,9 @@ FORGE_DB_SEED: DemoSeeder
 
 Harbor maps the site's [PHP version](https://laravel.com/forge/docs/servers/php) to the CLI binary (`php85` or `PHP 8.5` becomes `php8.5 artisan db:seed --force`).
 
-If the first deployment fails or exceeds [FORGE_TIMEOUT_SECONDS](/docs/configuration#forge-timeout-seconds) (Harbor default `180`), Harbor skips the seed, logs a warning, and **continues** provisioning. A failed seed command does the same.
+If the first deployment fails or exceeds [FORGE_TIMEOUT_SECONDS](/docs/configuration#forge-timeout-seconds) (Harbor default `180`), Harbor skips the seed and the provision **fails** with exit code 1. A failed seed command is only a warning: Harbor logs it and **continues** provisioning.
 
-When `FORGE_DB_SEED` is set on a new site, Harbor follows that first [deployment](https://laravel.com/forge/docs/sites/deployments) until it finishes (or times out) so Composer and migrations have run before `db:seed`. A failed or timed-out first deploy in that case is a warning, not a failed provision.
+When `FORGE_DB_SEED` is set on a new site, Harbor follows that first [deployment](https://laravel.com/forge/docs/sites/deployments) until it finishes (or times out) so Composer and migrations have run before `db:seed`. A failed or timed-out first deploy fails the provision: Harbor prints the deployment output (or a Forge link if it can't be fetched), exits with code 1, and does not print "Provisioning complete!". See [FORGE_WAIT_ON_DEPLOY](/docs/configuration#forge-wait-on-deploy).
 
 ---
 
@@ -205,4 +205,4 @@ See the full [scope table](/docs/configuration#forge-organization).
 - **5-minute command limit** - Forge [site commands](https://laravel.com/forge/docs/sites/commands) cannot exceed 5 minutes. Download plus import, or a large server-path dump, must finish inside that window.
 - **Tools on the server** - URL import uses `curl` and `mktemp`, plus `gunzip` or `unzip` for compressed dumps. Harbor assumes those exist on the server.
 - **First deploy still needed** - Import does not replace your deploy script. You still need `composer install` (and usually migrations) on the first deploy.
-- **Failures are warnings** - A missing dump, a failed download, a failed import, a timed-out database user, a failed first deploy (when seeding), or a failed seed does not fail `harbor provision`.
+- **Most failures are warnings** - A missing dump, a failed download, a failed import, a timed-out database user, or a failed seed command does not fail `harbor provision`. A failed or timed-out deploy does: the seed is skipped and the run exits with code 1.

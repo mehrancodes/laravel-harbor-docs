@@ -562,7 +562,7 @@ Accepted values:
 
 Harbor uses the site's [PHP version](https://laravel.com/forge/docs/servers/php) binary (`PHP 8.5` or `php85` becomes `php8.5`). The command is a Forge [site command](https://laravel.com/forge/docs/sites/commands) from the site's root directory, so it runs after Composer and migrations in your [deploy script](https://laravel.com/forge/docs/sites/deployments#deploy-script) have already completed.
 
-If the first deployment fails or times out, or the seed command fails, Harbor logs a warning and **continues** provisioning. Seeding never runs again on later deploys of the same site.
+If the first deployment fails or times out, Harbor skips the seed and the provision fails (see [FORGE_WAIT_ON_DEPLOY](#forge-wait-on-deploy)). If only the seed command fails, Harbor logs a warning and **continues** provisioning. Seeding never runs again on later deploys of the same site.
 
 Requires the `site:manage-commands` token scope. If your seeders use factories, do not pass `--no-dev` to `composer install` in the deploy script - Faker must be on the server.
 
@@ -604,6 +604,8 @@ FORGE_WAIT_ON_SSL: true
 ###### [FORGE_WAIT_ON_DEPLOY](#forge-wait-on-deploy) {#forge-wait-on-deploy}
 This flag pauses the provisioning process until the site deployment completes. By default, it's true, ensuring a smooth and complete deployment before any subsequent steps.
 
+Harbor follows the real deployment that it started, not the site status. If that deployment fails or times out, Harbor prints the deployment output, or a link to the site in Forge if the output can't be fetched. The other steps still run, but `provision` then exits with code 1 and does not print "Provisioning complete!". On a new site with pull request comments turned on, the comment also notes that the deployment failed.
+
 When [FORGE_DB_SEED](#forge-db-seed) is set on a **new** site, Harbor always waits for that first deployment to finish (so seeders run after Composer and migrations), even if you set this to `false`. See [Database Import and Seeding](/docs/features/database-import-and-seeding#seed-after-the-first-deploy).
 
 ```yaml
@@ -613,7 +615,7 @@ FORGE_WAIT_ON_DEPLOY: true
 ###### [FORGE_TIMEOUT_SECONDS](#forge-timeout-seconds) {#forge-timeout-seconds}
 This flag indicates how much time should be allowed for the deployment process. Defaults to 180 seconds.
 
-This timeout also applies when Harbor follows the first deployment so [FORGE_DB_SEED](#forge-db-seed) can run afterwards. Forge itself limits a [deployment](https://laravel.com/forge/docs/sites/deployments) to 10 minutes and a [site command](https://laravel.com/forge/docs/sites/commands) to 5 minutes.
+This timeout covers every deployment wait, including the wait for the first deployment before [FORGE_DB_SEED](#forge-db-seed) runs. Forge itself limits a [deployment](https://laravel.com/forge/docs/sites/deployments) to 10 minutes and a [site command](https://laravel.com/forge/docs/sites/commands) to 5 minutes.
 
 ```yaml
 FORGE_TIMEOUT_SECONDS: 180
