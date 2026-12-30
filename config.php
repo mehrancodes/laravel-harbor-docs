@@ -7,7 +7,7 @@ return [
     'production' => false,
     'siteName' => 'Harbor',
     'siteDescription' => 'Harbor is a CLI that gives each pull request its own Forge site - then removes it when the PR closes.',
-    'harborRelease' => 'v2.6.0',
+    'harborRelease' => 'v2.6.1',
     'githubStars' => 102,
 
     // Algolia DocSearch credentials
