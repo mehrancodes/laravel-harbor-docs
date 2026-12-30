@@ -19,6 +19,7 @@ return [
     'Guides' => [
         'children' => [
             'Preview Domains' => 'docs/preview-domains',
+            'Troubleshooting Deployments' => 'docs/troubleshooting-deployments',
         ]
     ],
     'Upgrade Guide' => [
