@@ -57,6 +57,12 @@ jobs:
 1. Add the complete script into `harbor-cleanup.yml` in the `.github/workflows` directory.
 2. Commit and push the changes to your GitHub repository.
 
+## Running deployments
+
+Since v2.6.1, `harbor teardown` waits for a running deployment to end before it deletes the site. It checks once when it starts and again right before the site is deleted, so you see "Waiting for any running deployment to end." twice.
+
+Each wait lasts up to [FORGE_TIMEOUT_SECONDS](/docs/configuration#forge-timeout-seconds) (default 180). If the time runs out, Harbor prints a warning and carries on, and the site folder may be left on the server.
+
 ## Utilizing the Workflow
 
 Consider the previous pull request we have created for provisioning the site, where the branch name was 'add-user-notification'.
