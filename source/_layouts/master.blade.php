@@ -102,6 +102,7 @@
                     and <a href="https://tailwindcss.com" title="Tailwind CSS, a utility-first CSS framework">Tailwind CSS</a>.
                 </li>
             </ul>
+            <p class="mt-2 px-4">Harbor is a community project. It is not affiliated with or endorsed by Laravel.</p>
         </footer>
     </body>
 </html>

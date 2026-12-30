@@ -459,6 +459,7 @@ jobs:
             <p class="text-sm text-gray-700">
                 &copy; <a href="https://laravel-harbor.com" title="{{ $page->siteName }}">{{ $page->siteName }}</a> {{ date('Y') }}.
             </p>
+            <p class="text-sm text-gray-700">Harbor is a community project. It is not affiliated with or endorsed by Laravel.</p>
         </div>
     </footer>
 @endsection
