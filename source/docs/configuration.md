@@ -621,6 +621,17 @@ This timeout covers every deployment wait, including the wait for the first depl
 FORGE_TIMEOUT_SECONDS: 180
 ```
 
+###### [FORGE_RATE_LIMIT_RETRIES](#forge-rate-limit-retries) {#forge-rate-limit-retries}
+How many times Harbor sends a request again after Forge answers `429 Too Many Requests`. Defaults to `3`. Set `0` to turn retrying off, so Harbor stops on the first 429. A blank value keeps the default. A negative value or a value that is not a number is rejected.
+
+Before each retry, Harbor waits the number of seconds in the `Retry-After` header that Forge sends, or 60 seconds if the header is missing. Only 429 is retried. Other errors behave as before. If the request is still rate limited after the last retry, it fails.
+
+```yaml
+FORGE_RATE_LIMIT_RETRIES: 3
+```
+
+**Caution**: There is no overall time limit. Each rate-limited request can wait for minutes. Harbor waits before every retry, so with the default of 3 and a 60-second wait, one request waits 3 minutes. A longer `Retry-After` means a longer wait.
+
 ###### [FORGE_ENVIRONMENT_URL](#forge-environment-url) {#forge-environment-url}
 Optional. Overrides the site URL Harbor publishes (pull request comments, Slack, and `APP_URL` when Harbor sets it). When omitted, Harbor uses the suffixed `https://` on-forge URL, or `http(s)://` plus the site name for custom domains based on [FORGE_SSL_REQUIRED](#forge-ssl-required).
 
